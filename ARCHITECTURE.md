@@ -1,5 +1,12 @@
 # Architecture
 
+> **2026-12-19 — homepage revamp (`revamp/engineered-calm`).** The homepage is
+> now plain semantic sections (`src/app/page.tsx`, `src/components/home/`)
+> with a CSS route diagram; the salt-pan film, `Scene`, `WorkRing` and the
+> HUD were removed. `src/vela/` now supplies the chapter table and store
+> (header `aria-current`) and the still used by the OG image. Visual rules: CREATIVE_SYSTEM.md. Sections
+> below that describe WebGL or the voice guide are historical.
+
 VelaBuilt.com — Next.js 16 (App Router), React 19, TypeScript, Tailwind v4,
 raw WebGL2, `@elevenlabs/react`.
 
@@ -143,7 +150,7 @@ npm run check          # typecheck + unit tests + lint + production build
 npm test               # tests/*.test.ts — tool rails and geometry
 
 bash scripts/serve.sh          # production server on :3000
-node scripts/qa.mjs            # every route × six widths, WebGL, no-JS, reduced motion, keyboard, dialogs
+node scripts/qa.mjs            # every route × six widths, route diagram, no-JS, reduced motion, keyboard, dialogs
 node scripts/contrast.mjs      # WCAG contrast on every rendered text run
 ```
 

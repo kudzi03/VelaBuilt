@@ -1,0 +1,487 @@
+/* The homepage. Left-aligned, generous, hairline-ruled. The signal field and
+   the route are the bold things; everything around them stays quiet. */
+
+/* ---- Opening --------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  overflow: clip; /* the copy's pool reaches past the gutters */
+  padding-top: calc(var(--nav-height) + clamp(3rem, 9vh, 6.5rem));
+  padding-bottom: clamp(4rem, 9vh, 6.5rem);
+}
+
+.heroGrid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 2rem;
+}
+
+/* The signal field sits behind the whole opening, header included. The
+   scrims above it (::after) keep the copy legible: across from the left,
+   up from the bottom. */
+.field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, transparent calc(100% - 260px), rgb(9 9 10 / 0.9)),
+    linear-gradient(90deg, rgb(9 9 10 / 0.7), rgb(9 9 10 / 0.45) 60%, rgb(9 9 10 / 0.15));
+}
+
+@media (min-width: 820px) {
+  .hero::after {
+    background:
+      linear-gradient(to bottom, transparent calc(100% - 260px), rgb(9 9 10 / 0.9)),
+      linear-gradient(90deg, rgb(9 9 10 / 0.88), rgb(9 9 10 / 0.55) 42%, transparent 70%);
+  }
+}
+
+@media (min-width: 64rem) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .routeSlot {
+    grid-column: 1 / -1;
+  }
+}
+
+.kicker {
+  font-size: 0.95rem;
+  font-weight: 450;
+  color: var(--color-champagne);
+}
+
+.title {
+  margin-top: 1.5rem;
+  font-family: var(--font-display);
+  font-stretch: 100%;
+  font-weight: 330;
+  font-size: clamp(2.9rem, 6.6vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  color: var(--color-ivory);
+}
+
+.title > span {
+  display: block;
+}
+
+.heroBody {
+  position: relative;
+  padding-bottom: 0.4rem;
+}
+
+/* A soft pool of ground behind the running copy, so no stream crosses a word at full strength. */
+.heroBody::before {
+  content: "";
+  position: absolute;
+  inset: -3.5rem -4rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(9 9 10 / 0.8), rgb(9 9 10 / 0.6) 60%, transparent);
+}
+
+.lede {
+  max-width: 44ch;
+  font-size: clamp(1.05rem, 1.25vw, 1.2rem);
+  line-height: 1.55;
+  color: var(--color-ivory-dim);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.routeSlot {
+  margin-top: clamp(2.5rem, 7vh, 5rem);
+}
+
+/* ---- Sections -------------------------------------------------------- */
+
+.section {
+  position: relative;
+  padding-block: clamp(5rem, 12vh, 9rem);
+  border-top: 1px solid var(--color-hairline);
+}
+
+.intro {
+  display: grid;
+  gap: 1.5rem;
+  margin-bottom: clamp(3rem, 7vh, 5rem);
+}
+
+.intro > h2 {
+  max-width: 16ch;
+}
+
+@media (min-width: 64rem) {
+  .intro {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: end;
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+}
+
+.introBody {
+  max-width: 46ch;
+  font-size: 1.075rem;
+  line-height: 1.6;
+  color: var(--color-ivory-dim);
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--color-champagne-deep);
+  font-weight: 500;
+  color: var(--color-ivory);
+  transition:
+    color 300ms var(--ease-cinematic),
+    border-color 300ms var(--ease-cinematic);
+}
+
+.textLink:hover {
+  color: var(--color-champagne);
+  border-color: var(--color-champagne);
+}
+
+/* ---- Services: one row per service, each carrying its part of the route */
+
+.services {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.serviceRow {
+  display: grid;
+  gap: 1rem;
+  padding-block: clamp(1.75rem, 4vh, 2.5rem);
+  border-top: 1px solid var(--color-hairline);
+}
+
+@media (min-width: 64rem) {
+  .serviceRow {
+    grid-template-columns: 13rem minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+}
+
+.serviceMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+@media (min-width: 64rem) {
+  .serviceMeta {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 0.45rem;
+  }
+}
+
+.serviceName {
+  font-weight: 500;
+  color: var(--color-ivory);
+}
+
+.serviceHeading {
+  max-width: 20ch;
+}
+
+.serviceBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  color: var(--color-ivory-dim);
+  max-width: 46ch;
+}
+
+/* ---- Work ------------------------------------------------------------- */
+
+.cases {
+  display: grid;
+  gap: clamp(4rem, 10vh, 7rem);
+}
+
+.case {
+  display: grid;
+  gap: 2rem;
+}
+
+@media (min-width: 64rem) {
+  .case {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(2.5rem, 5vw, 5rem);
+    align-items: center;
+  }
+
+  .case:nth-child(even) .caseImage {
+    order: 2;
+  }
+}
+
+.caseImage {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--color-hairline);
+  border-radius: 6px;
+  background: var(--color-graphite);
+}
+
+.caseImage img {
+  width: 100%;
+  height: auto;
+  transition: transform 1200ms var(--ease-cinematic);
+}
+
+.case:hover .caseImage img {
+  transform: scale(1.015);
+}
+
+.badge {
+  display: inline-block;
+  margin-right: 0.6rem;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--color-champagne-deep);
+  border-radius: 3px;
+  color: var(--color-champagne);
+}
+
+.caseFacts {
+  margin: 0;
+}
+
+.caseFacts dt {
+  margin-top: 1.4rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.caseFacts dd {
+  margin: 0.35rem 0 0;
+  max-width: 48ch;
+  color: var(--color-ivory-dim);
+}
+
+.note {
+  margin-top: 1.25rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.caseLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.75rem;
+  margin-top: 1.9rem;
+}
+
+.more {
+  margin-top: clamp(4.5rem, 10vh, 7rem);
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.moreList {
+  display: grid;
+  gap: 2rem 2.5rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .moreList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80rem) {
+  .moreList {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.moreTitle {
+  margin-top: 0.5rem;
+  font-size: 1.075rem;
+  font-weight: 500;
+  color: var(--color-ivory);
+}
+
+.moreTitle a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-champagne-deep);
+  text-underline-offset: 4px;
+}
+
+.moreTitle a:hover {
+  color: var(--color-champagne);
+}
+
+.moreBody {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--color-ivory-dim);
+}
+
+/* ---- How a project runs: a real sequence, so it is numbered ----------- */
+
+.steps {
+  display: grid;
+  gap: 2.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 72rem) {
+  .steps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+
+.steps > li {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-hairline-strong);
+}
+
+.steps h3 {
+  margin-top: 0.9rem;
+}
+
+.steps p {
+  margin-top: 0.6rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--color-ivory-dim);
+}
+
+.stepNo {
+  color: var(--color-champagne);
+}
+
+.promises {
+  display: grid;
+  gap: 2rem;
+  margin-top: clamp(4.5rem, 10vh, 7rem);
+}
+
+@media (min-width: 64rem) {
+  .promises {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+}
+
+.promisesHeading {
+  max-width: 12ch;
+}
+
+.promises dl {
+  display: grid;
+  gap: 2rem 3rem;
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  .promises dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.promises dt {
+  font-size: 1.075rem;
+  font-weight: 500;
+  color: var(--color-ivory);
+}
+
+.promises dd {
+  margin: 0.4rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--color-ivory-dim);
+}
+
+/* ---- Contact: the one ivory ground on the page ------------------------ */
+
+.closing {
+  --color-ivory: #12110e;
+  --color-ivory-dim: #38342c;
+  --color-muted: #5b554a;
+  --color-champagne: #6e5530;
+  --color-paper: #efe8da;
+  --color-hairline: rgb(18 17 14 / 0.14);
+  --color-hairline-strong: rgb(18 17 14 / 0.4);
+  padding-block: clamp(6rem, 15vh, 10rem);
+  background: #efe8da;
+  color: var(--color-ivory-dim);
+}
+
+.closing ::selection {
+  background: #12110e;
+  color: #efe8da;
+}
+
+.closingTitle {
+  max-width: 13ch;
+  font-family: var(--font-display);
+  font-stretch: 100%;
+  font-weight: 330;
+  font-size: clamp(2.6rem, 7vw, 6.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  color: var(--color-ivory);
+}
+
+.closingBody {
+  margin-top: 2.5rem;
+  max-width: 46ch;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+@media (min-width: 64rem) {
+  .closingBody {
+    margin-left: auto;
+    margin-top: -1rem;
+  }
+}
+
+.closing :global(.btn-primary:hover) {
+  --btn-bg: #2d2a23;
+  --btn-border: #2d2a23;
+}

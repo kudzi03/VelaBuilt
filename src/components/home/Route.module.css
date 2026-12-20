@@ -1,0 +1,251 @@
+/* The route: one champagne line, six stations, one travelling signal.
+   One clock drives everything: the pulse crosses from the first station to
+   the last in 85% of a cycle, so station i is reached at i × (0.85 / 5) of
+   it, and each marker's light animation is delayed by exactly that. */
+
+.route {
+  --clock: 14s;
+  --step: calc(var(--clock) * 0.17);
+  --lit: var(--color-champagne);
+  margin: 0;
+}
+
+.caption {
+  max-width: 60ch;
+  margin-bottom: 1.75rem;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.track {
+  position: relative;
+  container-type: inline-size;
+}
+
+.line {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The line itself, from the first marker to the last. */
+.line::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: calc(100% * 5 / 6);
+  height: 1px;
+  background: rgb(212 184 138 / 0.5);
+}
+
+/* Past the last station the line carries on to the edge, fading: the
+   horizon the old salt-pan film opened on, kept as a single rule. */
+.line::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: calc(100% * 5 / 6 + 5px);
+  right: calc(-1 * var(--spacing-gutter));
+  height: 1px;
+  background: linear-gradient(90deg, rgb(212 184 138 / 0.5), transparent);
+}
+
+.station {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding-right: 1.5rem;
+}
+
+.marker {
+  position: relative;
+  z-index: 1;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--color-champagne);
+  background: var(--color-void);
+  rotate: 45deg;
+  animation: light var(--clock) linear infinite;
+  animation-delay: calc(var(--i) * var(--step));
+}
+
+.station:last-child .marker {
+  animation-name: hold;
+}
+
+.name {
+  margin-top: 0.4rem;
+  color: var(--color-ivory);
+}
+
+.built {
+  max-width: 22ch;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--color-ivory-dim);
+}
+
+/* The signal: a short tail of light whose head rides the line. */
+.pulse {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 80px;
+  height: 1px;
+  margin-left: -80px;
+  background: linear-gradient(90deg, transparent, var(--color-champagne-light));
+  opacity: 0;
+  pointer-events: none;
+  animation: travel var(--clock) linear infinite;
+}
+
+@keyframes travel {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  3% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+    transform: translateX(calc(100cqw * 5 / 6));
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translateX(calc(100cqw * 5 / 6));
+  }
+}
+
+@keyframes light {
+  0% {
+    background: var(--lit);
+    scale: 1.4;
+  }
+  12% {
+    background: var(--lit);
+    scale: 1;
+  }
+  26%,
+  100% {
+    background: var(--color-void);
+    scale: 1;
+  }
+}
+
+/* The last station stays lit until the next enquiry sets off. */
+@keyframes hold {
+  0% {
+    background: var(--lit);
+    scale: 1.4;
+  }
+  8%,
+  26% {
+    background: var(--lit);
+    scale: 1;
+  }
+  29%,
+  100% {
+    background: var(--color-void);
+    scale: 1;
+  }
+}
+
+/* Phones: the route runs down the page. The markers keep their clock; the
+   pulse, which only makes sense along a horizontal line, steps out. */
+@media (max-width: 819px) {
+  .line {
+    grid-template-columns: 1fr;
+    gap: 1.35rem;
+  }
+
+  .line::before {
+    top: 6px;
+    bottom: 1.5rem;
+    left: 5px;
+    width: 1px;
+    height: auto;
+  }
+
+  .line::after {
+    display: none;
+  }
+
+  .station {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    gap: 0.3rem 0;
+    padding-right: 0;
+  }
+
+  .marker {
+    grid-row: 1 / span 2;
+    margin-top: 0.25rem;
+  }
+
+  .name {
+    margin-top: 0;
+  }
+
+  .built {
+    grid-column: 2;
+    max-width: 40ch;
+  }
+
+  .pulse {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker,
+  .pulse {
+    animation: none;
+  }
+
+  .pulse {
+    display: none;
+  }
+
+  .station:last-child .marker {
+    background: var(--lit);
+  }
+}
+
+/* ---- The route in miniature ------------------------------------------ */
+
+.glyph {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.glyph::before {
+  content: "";
+  position: absolute;
+  inset-inline: 3px;
+  top: 50%;
+  height: 1px;
+  background: var(--color-hairline-strong);
+}
+
+.glyph > span[aria-hidden] {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--color-champagne-deep);
+  background: var(--color-void);
+  rotate: 45deg;
+}
+
+.glyph > span[data-lit] {
+  border-color: var(--color-champagne);
+  background: var(--color-champagne);
+}

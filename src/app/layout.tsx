@@ -12,9 +12,9 @@ import "./globals.css";
  * Two families, self-hosted from src/app/fonts (see the README there).
  *
  *   Archivo      one variable file carrying weight (300–600) and width
- *                (100–125%). Expanded uppercase for display, normal width
- *                for reading — one family doing the work of two.
- *   Geist Mono   labels, counters, controls. The instrument voice.
+ *                (100–125%). Sentence case at natural width for display and
+ *                reading; the expanded width is kept for the wordmark.
+ *   Geist Mono   engineered detail: route stations, step numbers.
  *
  * next/font generates metric-matched fallbacks, so a late swap moves nothing.
  */
@@ -62,8 +62,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0d10",
-  colorScheme: "light",
+  themeColor: "#09090a",
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
   // Never trap a visitor at a zoom level they did not choose.
@@ -77,7 +77,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-US" className={`${archivo.variable} ${geistMono.variable}`}>
+    <html lang="en-US" suppressHydrationWarning className={`${archivo.variable} ${geistMono.variable}`}>
       <head>
         {/*
          * Marks the document as scripted before first paint. Section entrance

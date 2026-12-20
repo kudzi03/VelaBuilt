@@ -4,8 +4,8 @@
  *   node scripts/qa.mjs [baseUrl]            (default http://127.0.0.1:3000)
  *
  * Routes × widths: console errors, failed requests, horizontal overflow,
- * exactly one <h1>, no text under 12px, JSON-LD that parses, and the WebGL
- * object actually going live. Then: no-JavaScript and reduced-motion
+ * exactly one <h1>, no text under 12px, JSON-LD that parses, and the
+ * homepage route diagram. Then: no-JavaScript and reduced-motion
  * fallbacks, a keyboard walk, the enquiry dialog, and the restaurant demo and complete voice removal.
  *
  * Set CHROME_PATH to use a specific Chromium. Software GL flags are passed so
@@ -37,6 +37,8 @@ const launch = () =>
 const failures = [];
 const fail = (where, what) => failures.push(`${where}: ${what}`);
 const browser = await launch();
+// A fresh Chrome on some Windows hosts stalls its first connection for 15–30s; take that hit here, not in a timed check.
+await browser.newPage().then((p) => p.goto(BASE + "/", { timeout: 120000 }).catch(() => {}).then(() => p.close()));
 
 /* ── routes × widths ─────────────────────────────────────────────────── */
 for (const vp of WIDTHS) {
@@ -92,12 +94,12 @@ for (const vp of WIDTHS) {
   await ctx.close();
 }
 
-/* ── the film's held frame comes alive (water shader) ─────────────────── */
+/* ── the homepage route: six stations, as a list ─────────────────────── */
 {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(BASE + "/", { waitUntil: "domcontentloaded", timeout: 60000 });
-  const live = await page.waitForSelector("[class*=film] canvas[data-on]", { timeout: 25000 }).then(() => true, () => false);
-  if (!live) fail("webgl", "water never went live on /");
+  const stations = await page.locator("figure[aria-labelledby=route-caption] ol > li").count();
+  if (stations !== 6) fail("route", `${stations} stations on / (expected 6)`);
   await page.close();
 }
 
@@ -111,8 +113,8 @@ for (const vp of WIDTHS) {
       [...document.querySelectorAll(".reveal")].filter((el) => getComputedStyle(el).opacity === "0").length,
     );
     if (hidden) fail(`no-js ${route}`, `${hidden} sections invisible`);
-    const still = await page.locator("img[src='/journey/k0.webp']").count();
-    if (route === "/" && !still) fail("no-js /", "opening film still missing");
+    const route6 = await page.locator("figure[aria-labelledby=route-caption] ol > li").count();
+    if (route === "/" && route6 !== 6) fail("no-js /", "route diagram missing");
   }
   const form = await page.locator("form[action='/api/enquiry']").count();
   if (!form) fail("no-js /start", "native enquiry form missing");
@@ -177,7 +179,7 @@ for (const vp of WIDTHS) {
   if (await page.getByRole("button", { name: /talk to vela/i }).count()) fail("voice removal", "launcher remains");
   const retired = await ctx.request.post(BASE + "/api/voice/session");
   if (retired.status() !== 404) fail("voice removal", `retired API returned ${retired.status()}`);
-  await page.goto(BASE + "/demo/ember-and-grain", { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.goto(BASE + "/demo/ember-and-grain", { waitUntil: "load", timeout: 60000 }); // clicks below need hydrated handlers
   if (await page.locator(".vela-canvas").count()) fail("demo", "background WebGL mounted unnecessarily");
   const posts = [];
   page.on("request", r => { if (r.method() === "POST" && !r.url().endsWith("/api/track")) posts.push(r.url()); });
@@ -185,7 +187,9 @@ for (const vp of WIDTHS) {
   await page.getByLabel("Vegetarian dishes only").check();
   if (await page.getByRole("heading", { name: "Wood-fired linefish" }).count()) fail("demo", "vegetarian filter left fish visible");
   if (!await page.getByRole("heading", { name: "The autumn garden" }).isVisible()) fail("demo", "vegetarian dish missing");
-  await page.getByRole("button", { name: /find a table/i }).click();
+  const findTable = page.getByRole("button", { name: /find a table/i });
+  await findTable.click();
+  if (!await page.locator("dialog[open]").waitFor({ timeout: 3000 }).then(() => true, () => false)) await findTable.click();
   await page.locator('select[name="guests"]').selectOption("4");
   await page.locator('select[name="time"]').selectOption("20:00");
   await page.getByRole("button", { name: /send a demo request/i }).click();

@@ -7,7 +7,7 @@ import { primaryNav } from "@/content/site";
 import { Wordmark } from "./Monogram";
 import { StartProjectLink } from "@/components/enquiry/StartProjectLink";
 import { useVelaSnapshot } from "@/vela/store";
-import { JOURNEY_CHAPTERS } from "@/vela/chapters";
+import { SERVICE_CHAPTERS } from "@/vela/chapters";
 
 /**
  * Quiet at the edge. The wordmark, four destinations with a lit marker under
@@ -53,9 +53,9 @@ export function SiteHeader() {
   }, [menuOpen, closeMenu]);
 
   const isActive = (href: string) => {
-    if (href === "/#capabilities") {
+    if (href === "/#services") {
       return (
-        (pathname === "/" && JOURNEY_CHAPTERS.includes(chapter)) ||
+        (pathname === "/" && SERVICE_CHAPTERS.includes(chapter)) ||
         ["/website-conversion-systems", "/ai-systems", "/lead-follow-up-systems", "/business-systems", "/website-engine-optimization"].includes(pathname)
       );
     }

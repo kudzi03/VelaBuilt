@@ -63,7 +63,7 @@ assertContact();
 
 /** Primary navigation. Order is deliberate: understand → see → trust → act. */
 export const primaryNav = [
-  { label: "What we do", href: "/#capabilities" },
+  { label: "What we do", href: "/#services" },
   { label: "Work", href: "/work" },
   { label: "Approach", href: "/approach" },
   { label: "Studio", href: "/about" },

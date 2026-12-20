@@ -1,94 +1,102 @@
 # Creative System
 
 The rules that keep VelaBuilt.com, and anything made after it, looking like one
-place.
+place. Direction: **engineered calm** (2026-12-19).
 
 ## The idea
 
-A warm, bright studio space with one dark object in it. The object is
-VelaBuilt: an engineered structure of graphite members around an amber core.
-It never leaves. As the visitor moves through the site it rebuilds itself
-into what each part of the business is about: interface planes for digital
-experiences, an aperture for AI, a circuit for automation, a lattice for
-business systems, a frame for the work.
+VelaBuilt builds the path between a first search and a booked job: the
+website, the forms, the replies, the follow-up and the record behind it. The
+site should feel like that work: quiet, exact, nothing wasted. Confidence comes
+from restraint and from real proof, not from effects.
 
-When the visitor talks to it, it is Vela. It contracts to listen, flows
-inward while thinking, brightens and pushes outward while speaking, and
-moves the site when it acts.
+Two elements carry the identity, and they tell one story:
 
-> One structure, one space, one voice. A page is not a new scene; it is the
-> same structure standing somewhere else.
+- **The signal field** (`SignalField.tsx`) behind the homepage hero: thousands
+  of faint enquiry paths drifting across the page and converging on one
+  point, the route's "Booked" station. It draws itself in on arrival, then a
+  few sparks keep travelling the paths into that station. Fixed seed, so it
+  is the same picture on every visit.
+- **The route**: a thin line with six stations (Search → Website → Enquiry →
+  Reply → Follow-up → Booked) under the hero copy. A pulse travels along it
+  and each station lights as it passes. Every service row repeats it as a
+  small glyph showing which stations that service covers.
 
-## The test every moving thing must pass
+Nothing else on the site moves on its own.
 
-Each moment must serve one of: **orientation, understanding, proof, desire,
+## The test every element must pass
+
+Each element must serve one of: **orientation, understanding, proof, desire,
 action.** If it serves none, it is removed.
 
 ## Palette
 
-Light ground, dark object, one warm accent. Token names are inherited from
-the earlier dark theme, which is why `ivory` is now the text colour.
+Neutral black ground, ivory text, one champagne signal. The ground is
+deliberately not warm: a brown-black made the whole page read as brown. Defined in `@theme` in
+`src/app/globals.css`.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--color-void` | `#f4f1ec` | The page ground |
-| `--color-paper` | `#f7f5f1` | Sheets: solid reading grounds that travel over the object |
-| `--color-graphite-raised` | `#faf8f5` | Cards, raised surfaces |
-| `--color-ivory` | `#151412` | Headings, primary text |
-| `--color-ivory-dim` | `#34322e` | Body copy |
-| `--color-muted` | `#5a564f` | Secondary copy, labels |
-| `--color-champagne` | `#7a4f15` | The accent on text: bronze, AA on every ground |
-| `--color-amber` | `#e3892a` | The object's core, lit markers, the voice dot. Never text |
+| `--color-void` | `#09090a` | The page ground |
+| `--color-paper` | `#0c0c0d` | Sheets, the footer |
+| `--color-graphite` / `-raised` | `#121214` / `#18181b` | Panels, raised surfaces |
+| `--color-ivory` | `#f1ebdf` | Headings, primary text |
+| `--color-ivory-dim` | `#cdc5b6` | Body copy |
+| `--color-muted` | `#9a9284` | Secondary copy, labels |
+| `--color-champagne` | `#d4b88a` | The signal: lit stations, kickers, link underlines, focus |
 
-Amber is light, never fill. If a composition looks orange rather than
-graphite-on-paper, there is too much of it.
+The closing contact band is the one light surface: ivory `#efe8da`, with
+the tokens remapped locally in `Home.module.css` so components keep working.
 
-**Never**: neon, purple AI gradients, cyberpunk, robots, brains, glowing
-circuit-board clip art, generic SaaS illustration, crypto aesthetics.
+Champagne is a signal, never a fill. If a composition looks gold rather than
+black-and-ivory, there is too much of it.
+
+**Never**: gradients as decoration, glowing blobs, glassmorphism, neon,
+purple AI gradients, robots, brains, circuit-board clip art, stock photos.
 
 ## Type
 
-- **Archivo**, variable, weights 300–600, width 100–125%. Display and body.
-  Display sizes run slightly expanded and tight; body stays at normal width.
-- **Geist Mono**, weights 400–500. Labels, counters, the instrument text.
-  Uppercase, tracked, never below 12px.
+- **Archivo**, variable. Display in sentence case at normal width, weight
+  330–360, tight tracking (−0.02 to −0.045em). Body at 400.
+- **Geist Mono**, only for engineered detail: route station names and
+  sequence numbers. Sentence case, never below 12px.
+- No all-caps labels. The wordmark and the System Lab instrument labels are
+  the only uppercase on the site.
 
 ## Motion
 
-Slow, motivated, weighted.
+- Ambient motion lives only in the hero: the signal field's sparks and the
+  route pulse (14s clock; stations light on the same clock). Both stop under
+  `prefers-reduced-motion` (the field still appears, complete; the final
+  station is lit). On narrow screens the route is vertical with no pulse,
+  and the field converges beside the copy instead of on the route.
+- The field draws in 10ms slices per frame and never redraws; sparks sit on
+  their own transparent canvas and pause off screen or in a hidden tab.
+  Legibility scrims are CSS, composited by the GPU.
+- Entrances: the shared `.reveal`, used sparingly.
+- Motion that answers an action (dialog open, accordion, hover underline) is
+  fine when it shows what changed.
 
-- Easing: `--ease-cinematic` `cubic-bezier(0.16, 1, 0.3, 1)`.
-- Entrances: one shared `.reveal` (opacity, a short rise, a light blur).
-- The object morphs with a building wave: members dissolve, nodes travel on
-  staggered paths, new members form behind them. Energy pulses hop along
-  edges between nodes.
-- Nothing is on a timer except the object's own slow drift. Stop scrolling
-  and the page settles.
-
-Under `prefers-reduced-motion`, reveals are instant and the object draws a
-frame only when its state changes.
-
-**Never**: bouncy easing, spin transitions, glitches, scroll-jacking,
-parallax for its own sake.
+**Never**: scroll-jacking, parallax for its own sake, bouncy easing, video
+backgrounds.
 
 ## Copy
 
-Short, precise, confident, restrained. Problems before terminology. A buyer
-should not need to know what a webhook is to understand what we build.
+Outcome first, in the customer's words: more enquiries, faster replies, less
+admin. Problems before terminology. A buyer should not need to know what a
+webhook is to understand what we build.
 
 **Never**: "revolutionise", "unlock", "game-changing", "cutting-edge",
 "leverage the power of AI", fake urgency, empty luxury language.
 
 **Never fabricate proof.** No invented testimonials, client logos, revenue
-figures, results, case studies, rankings, prices, timelines, or dashboards
-presented as real data. Delivered work is labelled `CLIENT WORK` and appears
-only once it exists. Demonstrations are labelled `SYSTEM DEMO`. Vela is held
-to the same rule: see WORLD.md.
+figures, results, case studies, rankings, prices or timelines. Delivered work
+is labelled `Client work` and appears only with the client's permission.
+Working examples and concepts are labelled for what they are.
 
 ## Assets that would materially improve quality
 
 1. **The monogram as vector artwork**, rather than redrawn by hand.
-2. **More published work.** Cardio Life is the only case study. Each new one
-   becomes a `show_project` value and a `frame` chapter.
-3. **A rendered OG card of the object**, if a stronger social image is wanted
-   than the generated one.
+2. **More published work**, each with its own case study page.
+3. **Real photography of the studio or of delivered sites in use**, if ever
+   available. Never stock.
