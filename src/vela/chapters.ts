@@ -7,6 +7,7 @@
  * a page is not a new scene, it is the same structure standing somewhere else.
  */
 
+import { journeyOpening, journeyStages } from "@/content/journey";
 import type { ShapeId } from "./geometry";
 import type { ChapterSignal, Placement } from "./store";
 
@@ -49,8 +50,10 @@ export const CHAPTERS: Record<string, ChapterSignal> = {
   /** Solid reading ground: the object steps out entirely. */
   reading: entry("reading", "armature", P(0.3, 0, 0.6, 0), P(0.3, 0, 0.4, 0)),
 
-  services: entry("services", "planes", P(0.3, 0, 0.6, 0)),
-  approach: entry("approach", "armature", P(0.3, 0, 0.6, 0)),
+  /** The homepage film (src/content/journey.ts): the object steps out while it plays. */
+  ...Object.fromEntries(
+    [journeyOpening, ...journeyStages].map(({ id }) => [id, entry(id, "armature", P(0.3, 0, 0.6, 0), P(0.3, 0, 0.4, 0))]),
+  ),
 };
 
 export type ChapterId = keyof typeof CHAPTERS;
@@ -59,5 +62,14 @@ export function chapter(id: string | undefined | null): ChapterSignal | null {
   return (id && CHAPTERS[id]) || null;
 }
 
-/** Homepage chapters that mark "What we do" as current in the header. */
-export const SERVICE_CHAPTERS: readonly string[] = ["services"];
+/** The homepage, in order, as the instrument strip counts it. */
+export const HOME_SEQUENCE: readonly { readonly id: string; readonly label: string }[] = [
+  { id: journeyOpening.id, label: journeyOpening.label },
+  ...journeyStages.map(({ id, label }) => ({ id, label })),
+  { id: "work", label: "Work" },
+  { id: "answers", label: "Answers" },
+  { id: "contact", label: "Contact" },
+];
+
+/** Journey chapter ids, for anything that marks "what we do" as current. */
+export const JOURNEY_CHAPTERS: readonly string[] = journeyStages.map(({ id }) => id);
