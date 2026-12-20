@@ -22,7 +22,7 @@ npm run build && npm start
 
 ```bash
 bash scripts/serve.sh            # production server on :3000
-node scripts/qa.mjs              # every route × six widths, WebGL, no-JS, reduced motion, keyboard, dialogs
+node scripts/qa.mjs              # every route × six widths, route diagram, no-JS, reduced motion, keyboard, dialogs
 node scripts/contrast.mjs        # WCAG contrast on every rendered text run
 node scripts/voice-tools.mjs     # Vela's tool calls against a mocked ElevenLabs socket
 ```

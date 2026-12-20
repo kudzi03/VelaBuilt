@@ -1,5 +1,12 @@
 # Implementation Status
 
+> **2026-12-19 — homepage revamp (`revamp/engineered-calm`).** The homepage is
+> now plain semantic sections (`src/app/page.tsx`, `src/components/home/`)
+> with a CSS route diagram; the salt-pan film, `Scene`, `WorkRing` and the
+> HUD were removed. `src/vela/` now supplies the chapter table and store
+> (header `aria-current`) and the still used by the OG image. Visual rules: CREATIVE_SYSTEM.md. Sections
+> below that describe WebGL or the voice guide are historical.
+
 Last updated: 2026-09-22 (Vela: the object and the voice guide)
 
 ## State

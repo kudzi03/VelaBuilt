@@ -301,7 +301,7 @@ function LabDetail({
                 <button
                   type="button"
                   onClick={() => onSelect(id)}
-                  className="border border-[color:var(--color-hairline-strong)] px-3 py-1.5 text-[0.75rem] uppercase tracking-[0.2em] text-[color:var(--color-ivory-dim)] transition-colors duration-400 hover:border-[rgb(224_195_152/0.5)] hover:text-[color:var(--color-champagne)]"
+                  className="border border-[color:var(--color-hairline-strong)] px-3 py-1.5 text-[0.8rem] tracking-normal text-[color:var(--color-ivory-dim)] transition-colors duration-400 hover:border-[rgb(224_195_152/0.5)] hover:text-[color:var(--color-champagne)]"
                 >
                   {unit.name}
                 </button>

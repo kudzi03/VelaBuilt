@@ -26,7 +26,7 @@ export function FlowChain({
         <Fragment key={step}>
           <li
             data-emphasised={emphasise === index}
-            className="group flex min-w-[4.5rem] flex-col items-start gap-2.5 text-[0.75rem] uppercase tracking-[0.2em] text-[color:var(--color-ivory-dim)] transition-colors duration-500 data-[emphasised=true]:text-[color:var(--color-champagne)]"
+            className="group flex min-w-[4.5rem] flex-col items-start gap-2.5 text-[0.8rem] tracking-normal text-[color:var(--color-ivory-dim)] transition-colors duration-500 data-[emphasised=true]:text-[color:var(--color-champagne)]"
           >
             <span
               aria-hidden="true"
