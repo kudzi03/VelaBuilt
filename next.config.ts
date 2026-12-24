@@ -141,7 +141,7 @@ const nextConfig: NextConfig = {
   },
 
   async redirects() {
-    return legacyHostRedirects();
+    return [{ source: "/system-lab", destination: "/what-we-do", permanent: true }, ...legacyHostRedirects()];
   },
 
   async headers() {

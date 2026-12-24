@@ -1,0 +1,235 @@
+.sign {
+  --plot-pad: calc(var(--head) + clamp(20px, 3vw, 48px)) var(--m) clamp(80px, 9vw, 150px);
+}
+.sign > div {
+  height: clamp(120px, 21vw, 330px);
+}
+.head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 24px clamp(32px, 6vw, 110px);
+  align-items: end;
+  padding-bottom: clamp(72px, 8vw, 130px);
+}
+.head h1 {
+  max-width: 11em;
+}
+
+.points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(32px, 4vw, 60px) clamp(40px, 7vw, 120px);
+}
+.points dt {
+  font-weight: 600;
+  margin-bottom: 0.35em;
+}
+.points dd {
+  max-width: 30em;
+}
+
+.steps {
+  counter-reset: step;
+  display: grid;
+}
+.steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: clamp(52px, 8vw, 130px) minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 6px 24px;
+  align-items: baseline;
+  padding-block: clamp(20px, 2.2vw, 32px);
+  border-top: 2px solid var(--ink);
+}
+.steps li:last-child {
+  border-bottom: 2px solid var(--ink);
+}
+.steps li::before {
+  content: counter(step);
+  font-size: var(--t2);
+  font-weight: 600;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+}
+.steps p {
+  max-width: 32em;
+}
+
+.asks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: 32px clamp(40px, 6vw, 100px);
+}
+
+.go {
+  display: grid;
+  gap: 40px;
+  justify-items: start;
+}
+.go > :first-child {
+  max-width: 14em;
+  font-weight: 600;
+}
+.big {
+  --z: 14px;
+  min-height: 72px;
+  padding-inline: 1.7em;
+  font-size: var(--t3);
+}
+.big:hover {
+  --z: 20px;
+}
+.also {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  align-items: baseline;
+}
+.also a {
+  padding-block: 0.4em;
+}
+
+.section {
+  display: grid;
+  gap: clamp(36px, 4.5vw, 72px);
+}
+.order {
+  padding-bottom: clamp(72px, 10vw, 150px);
+}
+.unless {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: 24px clamp(40px, 6vw, 100px);
+}
+.unless p {
+  max-width: 19em;
+  font-weight: 500;
+}
+
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  min-height: min(62svh, 620px);
+  overflow: clip;
+}
+/* The stage runs on under the words, so the last letter keeps its whole shadow. */
+.bandSign {
+  --under: 150px;
+  --plot-pad: clamp(70px, 8vw, 130px) calc(var(--under) + clamp(10px, 2vw, 30px)) clamp(80px, 9vw, 150px) var(--m);
+  margin-right: calc(-1 * var(--under));
+}
+.bandSign > div {
+  height: clamp(130px, 17vw, 280px);
+}
+.bandWords {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding: 48px var(--m) 56px clamp(20px, 3vw, 50px);
+}
+.bandWords p {
+  max-width: 30em;
+}
+
+.read {
+  display: grid;
+}
+.read section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: 14px clamp(40px, 6vw, 100px);
+  padding-block: clamp(28px, 3vw, 44px);
+  border-top: 2px solid var(--ink);
+}
+.read section:last-child {
+  border-bottom: 2px solid var(--ink);
+}
+.read section > div {
+  display: grid;
+  gap: 1em;
+  max-width: 38em;
+}
+
+.photo {
+  --z: 30px;
+  width: 100%;
+}
+.shots {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24%;
+  gap: clamp(36px, 5vw, 84px);
+  align-items: end;
+  padding-bottom: clamp(110px, 12vw, 190px);
+}
+.shots .photo:last-child {
+  --z: 46px;
+}
+
+.nots {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.35em;
+  font-weight: 500;
+}
+.stack {
+  display: grid;
+  gap: 18px;
+  max-width: 40em;
+}
+.stack .t1 {
+  font-weight: 500;
+}
+
+@media (max-width: 760px) {
+  .band,
+  .read section,
+  .shots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .band {
+    min-height: 0;
+  }
+  .bandSign {
+    --plot-pad: 56px var(--m) 64px;
+    margin-right: 0;
+  }
+  .bandSign > div {
+    height: 32vw;
+  }
+  .bandWords {
+    padding: 0 var(--m) 64px;
+  }
+  .shots .photo:last-child {
+    width: 62%;
+    justify-self: end;
+  }
+  .unless {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sign > div {
+    height: 34vw;
+  }
+  .sign:has(+ [data-lines="2"]) > div {
+    height: 62vw;
+  }
+  .head,
+  .points,
+  .asks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .steps li {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+  .steps li p {
+    grid-column: 2;
+  }
+}
+@media (min-width: 761px) {
+  .sign:has(+ [data-lines="2"]) > div {
+    height: clamp(260px, 34vw, 520px);
+  }
+}

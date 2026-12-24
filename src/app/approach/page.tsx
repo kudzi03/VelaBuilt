@@ -1,168 +1,69 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo";
+import { Go, PageHead, Points, Steps } from "@/components/site/Page";
+import css from "@/components/site/Page.module.css";
+import { Ground } from "@/day/Ground";
 import { breadcrumbSchema, graph } from "@/lib/schema";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { Reveal } from "@/components/ui/Reveal";
-import { Label } from "@/components/ui/Primitives";
-import { StartProjectLink } from "@/components/enquiry/StartProjectLink";
-import { FaqSection } from "@/components/ui/FaqSection";
-import { faqsFor } from "@/content/faq";
-import { faqSchema } from "@/lib/schema";
+import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Approach",
+  title: "How we work",
   description:
-    "How VelaBuilt works: understand what is going wrong, show a working example, build what you need and teach your team how to use it.",
+    "How a job with VelaBuilt goes: we find out what’s going wrong, look at what you already have, show you something that works, build the rest and hand it over.",
   path: "/approach",
 });
 
-const crumbs = [
-  { name: "Home", path: "/" },
-  { name: "Approach", path: "/approach" },
+const STEPS = [
+  { name: "You tell us what’s going wrong", body: "In your words. “People keep calling the wrong number” is a perfectly good brief." },
+  { name: "We look at what you’ve got", body: "Sometimes a rebuild isn’t needed. If a smaller fix will do, that’s what we’ll suggest." },
+  { name: "You get it in writing", body: "What we’ll do, what it costs and how long it takes, before anything is built." },
+  { name: "You try a working version", body: "On your own phone, with your own business in it. Then we change what isn’t right and build the rest." },
+  { name: "We hand it over properly", body: "Logins, instructions, and a walk through all of it, so nothing depends on you calling us." },
 ];
 
-const generalFaqs = faqsFor("home");
-
-const STAGES = [
-  {
-    title: "Understand the problem",
-    body: "We look at where work is getting lost, what you have already tried and what is in the way before recommending anything.",
-  },
-  {
-    title: "Establish what is true",
-    body: "We check what your website and tools do today, where enquiries go and what you can actually measure. A rebuild may not be needed.",
-  },
-  {
-    title: "Show you how it will work",
-    body: "You can try a working example before the whole project is finished and tell us what needs to change.",
-  },
-  {
-    title: "Build what you need",
-    body: "We focus on the problem you came to solve and leave room to add more later if it helps.",
-  },
-  {
-    title: "Hand over the controls",
-    body: "We give you access, clear instructions and a walkthrough. Your team should be able to change a follow-up message without calling us.",
-  },
-] as const;
-
-const PRINCIPLES = [
-  {
-    title: "Problems before terminology",
-    body: "You should not have to learn technical terms to tell us what is going wrong. We explain the proposed fix in words you can use.",
-  },
-  {
-    title: "No invented proof",
-    body: "No fabricated testimonials, no borrowed client logos, no ranking screenshots, no dashboards of made-up numbers. Concepts are labeled concepts. Demonstrations are labeled demonstrations.",
-  },
-  {
-    title: "Your team stays in charge",
-    body: "Tools can handle routine steps. A person makes decisions that affect the business or a customer.",
-  },
-  {
-    title: "The website needs to work well",
-    body: "A beautiful website still needs to load quickly, work on a phone and be easy for everyone to use.",
-  },
-  {
-    title: "You own it",
-    body: "Your accounts, information and domain belong to you. We show you how to access and take your information with you.",
-  },
-  {
-    title: "We will say no",
-    body: "If the work will not achieve what you want, or the timing is wrong, we say so before an invoice exists rather than after.",
-  },
-] as const;
+const RULES = [
+  { name: "Your team stays in charge", body: "The tools do the remembering and the chasing. People decide what gets said and what gets done." },
+  { name: "It has to work for everyone", body: "Quick to load, right on a phone, and usable with a keyboard or a screen reader." },
+  { name: "Nothing made up", body: "No invented reviews, no borrowed logos, no numbers we can’t show you." },
+  { name: "Yours if you leave", body: "The domain, the accounts and the information are in your name from the start." },
+];
 
 export default function ApproachPage() {
   return (
     <>
+      <PageHead
+        sign="In writing"
+        title="How we work"
+        lede="You’ll know what we’re doing, what it costs and how long it takes before we start. Then it goes like this."
+        hour="afternoon"
+        from={870}
+        to={930}
+      />
 
-      <section data-chapter="page-lab" className="page-hero">
-
-        <div className="shell relative">
-          <Breadcrumbs crumbs={crumbs} />
-
-          <Reveal className="mt-10">
-            <Label>Approach</Label>
-            <h1 className="display-xl mt-6 max-w-[15ch]">
-              Understand it first. Then build it.
-            </h1>
-          </Reveal>
-
-          <Reveal delay={120}>
-            <p className="lede mt-9 max-w-[54ch]">
-              We start with the problem you want to fix, show you how the solution
-              will work and build only what your business needs.
-            </p>
-          </Reveal>
+      <Ground hour="noon" from={740} to={780} label="Start to finish" id="steps">
+        <div className={`wrap pad ${css.section}`}>
+          <h2 className="t2">Start to finish</h2>
+          <Steps items={STEPS} />
         </div>
-      </section>
+      </Ground>
 
-      <div className="sheet" data-chapter="reading">
-
-      <section aria-labelledby="stages-heading" className="relative py-24 lg:py-28">
-        <div className="shell">
-          <Reveal>
-            <Label>How a project runs</Label>
-            <h2 id="stages-heading" className="display-lg mt-5 max-w-[16ch]">
-              Five stages, in order.
-            </h2>
-          </Reveal>
-
-          <ol className="mt-14 border-t border-[color:var(--color-hairline)]">
-            {STAGES.map((stage, index) => (
-              <Reveal as="li" key={stage.title} delay={index * 70}>
-                <div className="grid gap-6 border-b border-[color:var(--color-hairline)] py-10 lg:grid-cols-[6rem_1fr_1.2fr] lg:gap-12">
-                  <Label as="span">
-                    {String(index + 1).padStart(2, "0")}
-                  </Label>
-                  <h3 className="display-sm max-w-[18ch]">{stage.title}</h3>
-                  <p className="max-w-[58ch] text-[0.98rem] leading-relaxed text-[color:var(--color-muted)]">
-                    {stage.body}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-          </ol>
+      <Ground hour="late" from={650} to={700} label="Things we stick to" id="rules">
+        <div className={`wrap pad ${css.section}`}>
+          <h2 className="t2">Things we stick to</h2>
+          <Points items={RULES} />
         </div>
-      </section>
+      </Ground>
 
-      <section aria-labelledby="principles-heading" className="relative py-24 lg:py-28">
-        <div className="shell">
-          <Reveal>
-            <Label>Principles</Label>
-            <h2 id="principles-heading" className="display-lg mt-5 max-w-[18ch]">
-              What we hold to, including when it costs us the project.
-            </h2>
-          </Reveal>
-
-          <ul className="mt-14 hairline-grid grid gap-px bg-[color:var(--color-hairline)] md:grid-cols-2 lg:grid-cols-3">
-            {PRINCIPLES.map((principle, index) => (
-              <Reveal as="li" key={principle.title} delay={index * 60}>
-                <div className="panel h-full !border-0 p-8">
-                  <h3 className="display-sm">{principle.title}</h3>
-                  <p className="mt-4 text-sm leading-relaxed text-[color:var(--color-muted)]">
-                    {principle.body}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-          </ul>
-
-          <Reveal delay={140} className="mt-14">
-            <StartProjectLink variant="primary">Start a project</StartProjectLink>
-          </Reveal>
-        </div>
-      </section>
-
-      <FaqSection entries={generalFaqs} heading="Straight answers." id="faq" />
-
-      </div>
+      <Go text="Step one is yours. It takes a couple of minutes." />
 
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: graph([breadcrumbSchema(crumbs), faqSchema(generalFaqs)]),
+          __html: graph([
+            breadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "How we work", path: "/approach" },
+            ]),
+          ]),
         }}
       />
     </>

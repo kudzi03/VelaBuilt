@@ -1,0 +1,77 @@
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 24px clamp(32px, 6vw, 110px);
+  align-items: end;
+  padding-top: clamp(84px, 10vw, 150px);
+  padding-bottom: clamp(36px, 4.5vw, 64px);
+}
+
+/* ── the town ─────────────────────────────────────────────────────────── */
+
+.town {
+  height: clamp(520px, 86svh, 860px);
+  overflow: clip;
+}
+.people {
+  pointer-events: none;
+}
+/* Without WebGL there is no street, but the name still stands out. */
+.town[data-flat] :global(.painted) {
+  fill: #b4babd;
+  transition: fill 0.6s;
+}
+.town[data-flat][data-found] :global(.painted) {
+  fill: #f7b52c;
+}
+.box {
+  position: absolute;
+  inset: 27% 26% 33%;
+}
+.says {
+  --z: 16px;
+  position: absolute;
+  left: 39%;
+  bottom: 13.5%;
+  max-width: min(23em, 56vw);
+  padding: 0.75em 1em;
+  font-weight: 600;
+  font-size: var(--lede);
+  line-height: 1.2;
+}
+.press {
+  position: absolute;
+  right: var(--m);
+  bottom: 12%;
+}
+.takes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 60px;
+  align-items: end;
+  padding-top: clamp(24px, 3vw, 44px);
+}
+
+@media (max-width: 760px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .town {
+    height: min(150vw, 82svh);
+    min-height: 500px;
+  }
+  .box {
+    inset: 21% 17% 42%;
+  }
+  .says {
+    left: var(--m);
+    bottom: 23%;
+    max-width: 54vw;
+  }
+  .press {
+    left: var(--m);
+    right: auto;
+    bottom: 5%;
+  }
+}

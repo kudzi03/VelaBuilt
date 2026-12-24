@@ -1,0 +1,52 @@
+.foot {
+  overflow: clip;
+}
+.links {
+  display: grid;
+  gap: 40px var(--gap);
+  padding-top: clamp(64px, 8vw, 120px);
+}
+.links h2 {
+  margin-bottom: 0.5em;
+  font-size: 1rem;
+  color: #d9be8c;
+}
+.list a {
+  display: inline-block;
+  padding-block: 0.42em;
+  text-decoration: none;
+}
+.list a:hover {
+  text-decoration: underline;
+}
+.plain {
+  display: grid;
+  gap: 0.8em;
+  align-content: start;
+}
+.plain a {
+  margin-left: 0.9em;
+  display: inline-block;
+  padding-block: 0.4em;
+}
+.sign {
+  --plot-pad: clamp(56px, 7vw, 110px) var(--m) clamp(70px, 9vw, 150px);
+}
+.sign > div {
+  height: clamp(64px, 15.5vw, 250px);
+}
+@media (min-width: 700px) {
+  .links {
+    grid-template-columns: repeat(3, auto) minmax(0, 24em);
+    justify-content: space-between;
+  }
+}
+@media (min-width: 700px) and (max-width: 1080px) {
+  .links {
+    grid-template-columns: repeat(3, auto);
+  }
+  .plain {
+    grid-column: 1 / -1;
+    max-width: 40em;
+  }
+}

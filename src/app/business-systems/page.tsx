@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
-import { getService } from "@/content/services";
-import { pageMetadata } from "@/lib/seo";
-import { ServicePage } from "@/components/pages/ServicePage";
+import { ServicePage, serviceMetadata } from "@/components/site/ServicePage";
+import { Sorted } from "@/scenes/Sorted";
 
-const service = getService("business-systems");
+export const metadata = serviceMetadata("business-systems");
 
-export const metadata: Metadata = pageMetadata({
-  title: "Business tools to track customers and work",
-  description: service.summary,
-  path: `/${service.slug}`,
-});
-
-export default function Page() {
-  return <ServicePage service={service} focus="systems" />;
+export default function KeepingTrackPage() {
+  return (
+    <ServicePage slug="business-systems" also={["lead-follow-up-systems"]}>
+      <Sorted />
+    </ServicePage>
+  );
 }

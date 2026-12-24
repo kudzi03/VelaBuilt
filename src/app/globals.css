@@ -1,1146 +1,513 @@
-@import "tailwindcss";
+/*
+ * YOUR NAME HERE
+ *
+ * One rule runs through every page:
+ *   anything you can press stands up,
+ *   anything you type into is sunk in,
+ *   anything flat is there to read.
+ *
+ * Colour and shadow come from the time of day a section happens at
+ * (src/day/light.ts), passed in as custom properties.
+ */
 
-/* ==========================================================================
-   VELABUILT — the design system
-
-   Night on the salt pan, the world of the homepage film, on every page.
-   Salt-white type on a blue-black ground, and type that behaves like an
-   instrument panel. Two families: Archivo (expanded for display, normal
-   width for reading) and Geist Mono for labels and counters. Two radii.
-   Light is lantern amber and appears only as light — on the active marker,
-   in an active state, in the film — never as a decorative fill.
-
-   Token names come from the first dark build and are kept so shared
-   components restyle without edits. Their roles:
-     --color-ivory      primary text          --color-void      page ground
-     --color-ivory-dim  body text             --color-champagne accent text
-     --color-paper      solid reading ground (sheets, dialogs, button ink)
-   ========================================================================== */
-
-@theme {
-  --color-void: #0b0d10;
-  --color-obsidian: #0f1216;
-  --color-graphite: #14181d;
-  --color-graphite-raised: #1a1f25;
-  --color-graphite-edge: #262c33;
-  --color-slate: #333a42;
-
-  --color-ivory: #f2ede4;
-  --color-ivory-dim: #d6d0c5;
-  --color-muted: #a9a399;
-  --color-faint: #8e897f;
-
-  --color-champagne-light: #f7cd94;
-  --color-champagne: #f3b86f;
-  --color-champagne-core: #e3a356;
-  --color-champagne-deep: #b77a2e;
-  --color-champagne-shadow: #3a2a16;
-
-  --color-paper: #101317;
-  --color-ember: #f29a38;
-  --color-amber: #e3892a;
-
-  --color-hairline: rgb(255 255 255 / 0.12);
-  --color-hairline-strong: rgb(255 255 255 / 0.28);
-
-  --font-display: var(--font-archivo), "Archivo", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-archivo), "Archivo", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
-
-  --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-architectural: cubic-bezier(0.65, 0, 0.35, 1);
-  --duration-reveal: 900ms;
-
-  --spacing-gutter: clamp(1rem, 4vw, 4.5rem);
-  --breakpoint-xs: 30rem;
+@property --z {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --sx {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1.2;
+}
+@property --sy {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
 }
 
-/* ==========================================================================
-   BASE
-   ========================================================================== */
+:root {
+  --ground: #f7b52c;
+  --shade: #cd7f22;
+  --top: #fff8ea;
+  --front: #c98b4a;
+  --ink: #201204;
+  --top-ink: #201204;
+  --well: #fff1d2;
 
-@layer base {
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
+  --m: clamp(20px, 4.6vw, 76px);
+  --gap: clamp(20px, 2.6vw, 40px);
+  --head: 60px;
+  --r: 4px;
 
+  --t1: clamp(1.86rem, 1.1rem + 3vw, 3.7rem);
+  --t2: clamp(2.3rem, 1.25rem + 4.4vw, 5.25rem);
+  --t3: clamp(1.4rem, 1.15rem + 1vw, 2rem);
+  --lede: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+  --small: 0.9rem;
+
+  --font: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
+}
+@media (min-width: 900px) {
   :root {
-    color-scheme: dark;
-    --nav-height: 4.5rem;
-    --r: 12px;
-    --r-sheet: 28px;
-    --shell: 88rem;
+    --head: 68px;
   }
+}
 
-  html {
-    /* The night. The stage paints its own sky over this; this is what
-       shows before it and on an overscroll. */
-    background-color: #0b0d10;
-    -webkit-text-size-adjust: 100%;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--head) + 16px);
+  background: #0b0a09;
+}
+body {
+  margin: 0;
+  font: 400 clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem) / 1.5 var(--font);
+  color: var(--ink);
+  background: var(--ground);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+legend {
+  padding: 0;
+}
+main:focus {
+  outline: none;
+}
+ul[class],
+ol[class] {
+  list-style: none;
+}
+img,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+img,
+video {
+  height: auto;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+summary {
+  cursor: pointer;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.07em;
+}
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  text-wrap: balance;
+}
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+::selection {
+  background: var(--ink);
+  color: var(--ground);
+}
+[hidden] {
+  display: none !important;
+}
+
+/* ── type ─────────────────────────────────────────────────────────────── */
+
+.t1 {
+  font-size: var(--t1);
+  line-height: 1.03;
+  letter-spacing: -0.024em;
+}
+.t2 {
+  font-size: var(--t2);
+  line-height: 0.98;
+  letter-spacing: -0.034em;
+}
+.t3 {
+  font-size: var(--t3);
+  line-height: 1.12;
+  letter-spacing: -0.016em;
+}
+.lede {
+  font-size: var(--lede);
+  line-height: 1.42;
+}
+.small {
+  font-size: var(--small);
+  line-height: 1.42;
+}
+.measure {
+  max-width: 34em;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: fixed;
+  z-index: 60;
+  top: 8px;
+  left: 8px;
+  padding: 12px 18px;
+  background: #fff;
+  color: #000;
+  transform: translateY(-200%);
+}
+.skip:focus {
+  transform: none;
+}
+
+/* ── ground ───────────────────────────────────────────────────────────── */
+
+.ground {
+  position: relative;
+  background: var(--ground);
+  color: var(--ink);
+}
+.wrap {
+  padding-inline: var(--m);
+}
+.pad {
+  padding-block: clamp(72px, 10vw, 150px);
+}
+
+/* A patch of ground with a name on it. The canvas covers the whole patch. */
+.plot {
+  position: relative;
+}
+.plot {
+  padding: var(--plot-pad, 0);
+}
+.plot > .box {
+  position: relative;
+}
+.plot > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.plot[data-live] > canvas {
+  opacity: 1;
+}
+.plot[data-live] .painted {
+  visibility: hidden;
+}
+
+/* The same name, painted flat: first paint, no scripts, no WebGL. */
+.painted {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+  fill: var(--top);
+}
+.painted[data-size="tall"] {
+  display: none;
+}
+@media (max-width: 760px) {
+  .painted[data-size="wide"] {
+    display: none;
   }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
-
-  body {
-    margin: 0;
-    /* Transparent on purpose: the stage is fixed behind the content and an
-       opaque body would paint over it. */
-    background-color: transparent;
-    color: var(--color-ivory-dim);
-    font-family: var(--font-sans);
-    font-weight: 380;
-    font-stretch: 100%;
-    font-size: 1rem;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-    overflow-x: clip;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    color: var(--color-ivory);
-    font-family: var(--font-display);
-    font-weight: 400;
-    line-height: 1.05;
-    margin: 0;
-    text-wrap: balance;
-  }
-
-  p {
-    margin: 0;
-    text-wrap: pretty;
-  }
-
-  a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--color-ivory);
-    outline-offset: 3px;
-    border-radius: 3px;
-  }
-
-  ::selection {
-    background: #f3b86f;
-    color: #0b0d10;
-  }
-
-  img,
-  svg,
-  video,
-  canvas {
+  .painted[data-size="tall"] {
     display: block;
-    max-width: 100%;
-  }
-
-  @media (min-width: 48rem) {
-    html {
-      scrollbar-gutter: stable;
-    }
   }
 }
+html:not(.js) .painted,
+.plot[data-flat] .painted {
+  filter: drop-shadow(0 2px 0 var(--front)) drop-shadow(0 4px 0 var(--front))
+    drop-shadow(calc(var(--sx) * 2px) calc(var(--sy) * 2px) 0 var(--shade))
+    drop-shadow(calc(var(--sx) * 4px) calc(var(--sy) * 4px) 0 var(--shade))
+    drop-shadow(calc(var(--sx) * 8px) calc(var(--sy) * 8px) 0 var(--shade));
+}
 
-/* ==========================================================================
-   TYPE
-   ========================================================================== */
+/* ── things that stand up ─────────────────────────────────────────────── */
 
-@layer components {
-  /* Display: expanded, uppercase, light. It reads as engineered, not shouted. */
-  .display-xl,
-  .display-lg,
-  .display-md {
-    font-family: var(--font-display);
-    font-stretch: 125%;
-    font-weight: 380;
-    text-transform: uppercase;
-    color: var(--color-ivory);
-    letter-spacing: 0.005em;
-  }
+.slab {
+  background: var(--top);
+  color: var(--top-ink);
+  border-radius: var(--r);
+}
+.slab,
+.chip span,
+button.chip {
+  box-shadow:
+    0 calc(var(--z) * 0.14) 0 var(--front),
+    0 calc(var(--z) * 0.28) 0 var(--front),
+    0 calc(var(--z) * 0.42) 0 var(--front),
+    calc(var(--sx) * var(--z) * 0.16) calc(var(--z) * (0.42 + var(--sy) * 0.16)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 0.32) calc(var(--z) * (0.42 + var(--sy) * 0.32)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 0.48) calc(var(--z) * (0.42 + var(--sy) * 0.48)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 0.64) calc(var(--z) * (0.42 + var(--sy) * 0.64)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 0.82) calc(var(--z) * (0.42 + var(--sy) * 0.82)) 0 var(--shade),
+    calc(var(--sx) * var(--z)) calc(var(--z) * (0.42 + var(--sy))) 0 var(--shade);
+}
 
-  .display-xl {
-    font-size: clamp(2.05rem, 4.5vw, 4.6rem);
-    line-height: 0.98;
-  }
-
-  .display-lg {
-    font-size: clamp(1.7rem, 3.5vw, 3.35rem);
-    line-height: 1.02;
-  }
-
-  .display-md {
-    font-size: clamp(1.35rem, 2.3vw, 2.15rem);
-    line-height: 1.08;
-  }
-
-  /* A heading that is a whole sentence: same family, sentence case. */
-  .display-sentence {
-    font-family: var(--font-display);
-    font-stretch: 108%;
-    font-weight: 400;
-    font-size: clamp(1.35rem, 2.1vw, 1.95rem);
-    line-height: 1.2;
-    color: var(--color-ivory);
-    letter-spacing: -0.005em;
-  }
-
-  .display-sm {
-    font-family: var(--font-display);
-    font-stretch: 112%;
-    font-weight: 480;
-    font-size: clamp(1.05rem, 1.3vw, 1.2rem);
-    line-height: 1.25;
-    color: var(--color-ivory);
-    letter-spacing: 0.005em;
-  }
-
-  .label,
-  .mono {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 450;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    line-height: 1.4;
-    color: var(--color-muted);
-  }
-
-  .label-champagne {
-    color: var(--color-champagne);
-  }
-
-  .lede {
-    font-size: clamp(1.02rem, 1.2vw, 1.16rem);
-    line-height: 1.6;
-    color: var(--color-ivory-dim);
-    max-width: 46ch;
-  }
-
-  .prose-vb {
-    font-size: 1.02rem;
-    line-height: 1.7;
-    color: var(--color-ivory-dim);
-  }
-
-  .prose-vb p + p {
-    margin-top: 1.1em;
-  }
-
-  /* Kept for components written for the earlier build: now just emphasis. */
-  .foil {
-    color: var(--color-ivory);
-  }
-
-  /* ---- Layout ---------------------------------------------------------- */
-
-  .shell {
-    width: 100%;
-    max-width: var(--shell);
-    margin-inline: auto;
-    padding-inline: var(--spacing-gutter);
-  }
-
-  .shell-narrow {
-    width: 100%;
-    max-width: 60rem;
-    margin-inline: auto;
-    padding-inline: var(--spacing-gutter);
-  }
-
-  /* Content always sits above the stage. */
-  .site {
-    position: relative;
-    z-index: 1;
-  }
-
-  /*
-   * A sheet is solid ground that travels over the object — the section
-   * arrives the way a page is laid on a table. While one fills the viewport
-   * the stage stops rendering (see VelaStage: `covered`).
-   */
-  .sheet {
-    position: relative;
-    background: var(--color-paper);
-    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
-    box-shadow:
-      0 -1px 0 var(--color-hairline),
-      0 -30px 80px -40px rgb(0 0 0 / 0.7);
-  }
-
-  .sheet + .sheet {
-    border-radius: 0;
-    box-shadow: 0 -1px 0 var(--color-hairline);
-  }
-
-  /* Opaque on purpose: hairline grids draw their dividers as 1px gaps
-     between panels, so a see-through panel would show the line through it. */
-  .panel {
-    position: relative;
-    background: var(--color-graphite);
-    border: 1px solid var(--color-hairline);
-    border-radius: var(--r);
-  }
-
-  .sheet .panel {
-    background: #13171c;
-  }
-
-  .panel-interactive {
-    transition:
-      border-color 500ms var(--ease-cinematic),
-      background-color 500ms var(--ease-cinematic),
-      transform 700ms var(--ease-cinematic);
-  }
-
-  .panel-interactive:hover,
-  .panel-interactive:focus-within {
-    border-color: var(--color-hairline-strong);
-    background: var(--color-graphite-raised);
-  }
-
-  .seam {
-    height: 1px;
-    background: var(--color-hairline);
-  }
-
-  /* On a phone, text that scrolls over the object gets ground to stand on. */
-  .ground {
-    position: relative;
-  }
-
-  @media (max-width: 819px) {
-    .ground {
-      background: rgb(11 13 16 / 0.9);
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--color-hairline);
-      border-radius: var(--r);
-      padding: 1.25rem;
-      margin-inline: -0.25rem;
-    }
-  }
-
-  /* Legacy names from the dark build, now plain. */
-  .on-plate,
-  .reading-ground,
-  .scrim {
-    position: relative;
-  }
-
-  /* ---- Controls -------------------------------------------------------- */
-
-  .btn {
-    --btn-bg: transparent;
-    --btn-fg: var(--color-ivory);
-    --btn-border: var(--color-hairline-strong);
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    min-height: 3rem;
-    padding: 0.85rem 1.35rem;
-    background: var(--btn-bg);
-    color: var(--btn-fg);
-    border: 1px solid var(--btn-border);
-    border-radius: var(--r);
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    line-height: 1;
-    cursor: pointer;
-    transition:
-      color 400ms var(--ease-cinematic),
-      border-color 400ms var(--ease-cinematic),
-      background-color 400ms var(--ease-cinematic),
-      transform 400ms var(--ease-cinematic);
-  }
-
+.btn {
+  --z: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 52px;
+  padding: 0.72em 1.35em;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.008em;
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition:
+    --z 0.16s cubic-bezier(0.3, 0.7, 0.3, 1),
+    transform 0.16s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.btn[data-main] {
+  background: var(--ink);
+  color: var(--ground);
+}
+@media (hover: hover) {
   .btn:hover {
-    --btn-border: var(--color-ivory);
-  }
-
-  .btn:active {
-    transform: translateY(1px);
-  }
-
-  .btn-primary {
-    --btn-bg: var(--color-ivory);
-    --btn-fg: var(--color-paper);
-    --btn-border: var(--color-ivory);
-  }
-
-  .btn-primary:hover {
-    --btn-bg: #ffffff;
-  }
-
-  .btn-ghost {
-    --btn-border: transparent;
-    padding-inline: 0.25rem;
-    min-height: 2.75rem;
-  }
-
-  .btn-ghost:hover {
-    --btn-border: transparent;
-    --btn-fg: var(--color-champagne);
-  }
-
-  .btn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
-  /* ---- Forms ----------------------------------------------------------- */
-
-  .field {
-    width: 100%;
-    padding: 0.9rem 1rem;
-    background: rgb(255 255 255 / 0.04);
-    border: 1px solid var(--color-hairline-strong);
-    border-radius: 10px;
-    color: var(--color-ivory);
-    font-family: var(--font-sans);
-    font-size: 1rem;
-    transition:
-      border-color 300ms var(--ease-cinematic),
-      background-color 300ms var(--ease-cinematic);
-  }
-
-  .field::placeholder {
-    color: var(--color-faint);
-  }
-
-  .field:hover {
-    border-color: var(--color-muted);
-  }
-
-  .field:focus {
-    outline: none;
-    border-color: var(--color-ivory);
-    background: rgb(255 255 255 / 0.07);
-  }
-
-  .field[aria-invalid="true"] {
-    border-color: #e0785f;
-  }
-
-  /* ==========================================================================
-     THE STAGE
-     ========================================================================== */
-
-  .vela-bg {
-    position: fixed;
-    pointer-events: none;
-    inset: 0;
-    z-index: 0;
-    /* The pan at night: deep sky, a faint warm glow on the horizon, the
-       flat below it a shade lighter than the sky. */
-    background:
-      radial-gradient(70% 22% at 50% 68%, rgb(243 184 111 / 0.07), transparent 70%),
-      linear-gradient(180deg, #07090c 0%, #0c1118 52%, #121a24 67.5%, #0d1117 68%, #0b0d10 100%);
-  }
-
-  /* ==========================================================================
-     CHROME
-     ========================================================================== */
-
-  .site-header {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 40;
-    height: var(--nav-height);
-    transition:
-      background-color 500ms var(--ease-cinematic),
-      box-shadow 500ms var(--ease-cinematic);
-  }
-
-  /* Over the homepage film the sky can be bright: the light nav always
-     stands on night ground there, with or without JavaScript. */
-  html:has([data-film-key]) .site-header,
-  .site-header[data-scrolled] {
-    background: rgb(11 13 16 / 0.78);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2);
-    backdrop-filter: blur(14px) saturate(1.2);
-    box-shadow: 0 1px 0 var(--color-hairline);
-  }
-
-  .wordmark {
-    font-family: var(--font-display);
-    font-stretch: 125%;
-    font-weight: 560;
-    font-size: 0.9rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--color-ivory);
-  }
-
-  .nav-link {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding-inline: 0.2rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-ivory-dim);
-    transition: color 300ms var(--ease-cinematic);
-  }
-
-  .nav-link:hover,
-  .nav-link[aria-current] {
-    color: var(--color-ivory);
-  }
-
-  /* The lit marker under the active item. Light used as light. */
-  .nav-link::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: 0.45rem;
-    width: 1.6rem;
-    height: 2px;
-    translate: -50% 0;
-    border-radius: 2px;
-    background: var(--color-amber);
-    box-shadow: 0 0 10px 1px rgb(242 154 56 / 0.7);
-    opacity: 0;
-    scale: 0.3 1;
-    transition:
-      opacity 500ms var(--ease-cinematic),
-      scale 500ms var(--ease-cinematic);
-  }
-
-  .nav-link[aria-current]::after {
-    opacity: 1;
-    scale: 1 1;
-  }
-
-  /* The instrument strip along the bottom edge. */
-  .hud {
-    position: fixed;
-    inset: auto 0 0;
-    z-index: 35;
-    pointer-events: none;
-    /* Its own night ground: scenes and the film can be bright at the bottom edge. */
-    background: linear-gradient(to top, rgb(11 13 16 / 0.92), rgb(11 13 16 / 0.72) 55%, transparent);
-  }
-
-  .hud > * {
-    pointer-events: auto;
-  }
-
-  /* Over the homepage film (JourneyFilm sets data-film) the strip reads light. */
-  html[data-film] .hud {
-    --color-ivory: #f5f0e8;
-    --color-muted: rgb(245 240 232 / 0.8);
-    --color-hairline-strong: rgb(255 255 255 / 0.45);
-    text-shadow: 0 1px 8px rgb(0 0 0 / 0.55);
-  }
-
-  .scroll-glyph {
-    width: 1.1rem;
-    height: 1.75rem;
-    border: 1px solid var(--color-hairline-strong);
-    border-radius: 999px;
-    position: relative;
-  }
-
-  .scroll-glyph::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 0.3rem;
-    width: 2px;
-    height: 0.35rem;
-    translate: -50% 0;
-    border-radius: 2px;
-    background: var(--color-ivory);
-    animation: glyph 2.4s var(--ease-cinematic) infinite;
-  }
-
-  @keyframes glyph {
-    0% {
-      opacity: 0;
-      transform: translateY(0);
-    }
-    30% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-      transform: translateY(0.55rem);
-    }
-  }
-
-  /* ==========================================================================
-     CHAPTERS
-     ========================================================================== */
-
-  .chapter {
-    position: relative;
-    min-height: 100svh;
-    display: flex;
-    align-items: center;
-    padding-block: calc(var(--nav-height) + 3rem) 6rem;
-  }
-
-  @media (max-width: 819px) {
-    .chapter {
-      padding-top: calc(var(--nav-height) + 2rem);
-      padding-bottom: 5rem;
-    }
-  }
-
-  .chapter__index {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-  }
-
-  .chapter__index::after {
-    content: "";
-    height: 1px;
-    width: 3rem;
-    background: var(--color-hairline-strong);
-  }
-
-  /* Capability cards: hairline, quiet, and they arrive in sequence. */
-  .cap-grid {
-    display: grid;
-    gap: 0.75rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
-  }
-
-  .cap-card {
-    position: relative;
-    padding: 1.25rem 1.25rem 1.35rem;
-    border: 1px solid var(--color-hairline);
-    border-radius: var(--r);
-    background: rgb(255 255 255 / 0.03);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    transition:
-      border-color 500ms var(--ease-cinematic),
-      background-color 500ms var(--ease-cinematic),
-      box-shadow 700ms var(--ease-cinematic);
-  }
-
-  .cap-card[data-lit] {
-    border-color: rgb(227 137 42 / 0.65);
-    background: rgb(243 184 111 / 0.07);
-    box-shadow:
-      0 0 0 1px rgb(227 137 42 / 0.25),
-      0 18px 50px -24px rgb(227 137 42 / 0.55);
-  }
-
-  .cap-card[data-lit]::before {
-    content: "";
-    position: absolute;
-    left: 1.25rem;
-    top: -1px;
-    width: 2.2rem;
-    height: 2px;
-    background: var(--color-amber);
-    box-shadow: 0 0 10px rgb(242 154 56 / 0.8);
-  }
-
-  .btn-secondary {
-    --btn-bg: rgb(255 255 255 / 0.04);
-  }
-
-  .cap-card:has(> [data-lit]),
-  .cap-card[data-lit] {
-    border-color: rgb(227 137 42 / 0.65);
-    background: rgb(243 184 111 / 0.07);
-    box-shadow:
-      0 0 0 1px rgb(227 137 42 / 0.25),
-      0 18px 50px -24px rgb(227 137 42 / 0.55);
-  }
-
-  .cap-card:has(> [data-lit])::before {
-    content: "";
-    position: absolute;
-    left: 1.25rem;
-    top: -1px;
-    width: 2.2rem;
-    height: 2px;
-    background: var(--color-amber);
-    box-shadow: 0 0 10px rgb(242 154 56 / 0.8);
-  }
-
-  /* The opening keeps the object above the message without making visitors
-     scroll through an empty screen before reaching the first example. */
-  .chapter--opening {
-    align-items: flex-end;
-    min-height: 84svh;
-    padding-bottom: clamp(3.5rem, 7svh, 5rem);
-  }
-
-  @media (max-width: 819px) {
-    .chapter--opening {
-      min-height: auto;
-      padding-top: calc(var(--nav-height) + 2rem);
-      padding-bottom: 3rem;
-    }
-  }
-
-  @media (max-width: 359px) {
-    .chapter--opening .display-xl {
-      font-size: 1.7rem;
-    }
-  }
-
-  .chapter--contact {
-    align-items: flex-end;
-    min-height: 105svh;
-    padding-bottom: 7rem;
-  }
-
-  @media (min-width: 820px) {
-    .chapter--contact .ground {
-      padding: 2.25rem 2.5rem;
-      background: rgb(16 19 23 / 0.82);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--color-hairline);
-      border-radius: var(--r-sheet);
-    }
-  }
-
-  /* Inner pages: the opening stands on the night pan; the reading that
-     follows is on a sheet. */
-  .page-hero {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    min-height: 72svh;
-    padding-block: calc(var(--nav-height) + 3rem) 5rem;
-  }
-
-  @media (max-width: 819px) {
-    .page-hero {
-      min-height: auto;
-      padding-top: calc(var(--nav-height) + 4rem);
-      padding-bottom: 3.5rem;
-    }
-  }
-
-  .answers {
-    display: grid;
-    gap: 0;
-    margin: 0;
-  }
-
-  .answers__row {
-    padding-block: 1.25rem;
-    border-top: 1px solid var(--color-hairline);
-  }
-
-  /* One answer open at a time (details[name]); the open question's light is on. */
-  .answers__row summary {
-    display: flex;
-    align-items: baseline;
-    gap: 1rem;
-    list-style: none;
-    cursor: pointer;
-    transition: color 300ms var(--ease-cinematic);
-  }
-
-  .answers__row summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .answers__row summary::before {
-    content: "";
-    flex-shrink: 0;
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 50%;
-    background: var(--color-slate);
-    translate: 0 -0.1em;
-    transition:
-      background-color 500ms var(--ease-cinematic),
-      box-shadow 500ms var(--ease-cinematic);
-  }
-
-  .answers__row summary::after {
-    content: "+";
-    margin-left: auto;
-    font-family: var(--font-mono);
-    color: var(--color-muted);
-  }
-
-  .answers__row[open] summary::before {
-    background: var(--color-champagne);
-    box-shadow: 0 0 12px 2px rgb(242 154 56 / 0.6);
-  }
-
-  .answers__row[open] summary::after {
-    content: "–";
-  }
-
-  .answers__row summary:hover {
-    color: var(--color-champagne-light);
-  }
-
-  .answers__row > p {
-    padding-left: 1.45rem;
-  }
-
-  .hud__counter,
-  .scroll-glyph {
-    opacity: 0;
-    transition: opacity 700ms var(--ease-cinematic);
-  }
-
-  .hud__counter[data-show],
-  .scroll-glyph[data-show] {
-    opacity: 1;
-  }
-
-  @media (max-width: 819px) {
-    .hud {
-      display: none;
-    }
-  }
-
-  /* ==========================================================================
-     DIALOGS
-     ========================================================================== */
-
-  .enquiry-dialog {
-    width: min(52rem, 100vw);
-    max-width: 100vw;
-    height: min(46rem, 100svh);
-    max-height: 100svh;
-    padding: 0;
-    border: 0;
-    margin: auto;
-    background: transparent;
-    color: var(--color-ivory-dim);
-    overflow: hidden;
-  }
-
-  .enquiry-dialog::backdrop {
-    background: rgb(5 6 8 / 0.72);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-  }
-
-  .enquiry-dialog__inner {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    background: var(--color-paper);
-    border: 1px solid var(--color-hairline);
-    border-radius: var(--r-sheet);
-    box-shadow: 0 40px 120px -40px rgb(0 0 0 / 0.8);
-  }
-
-  @media (max-width: 40rem) {
-    .enquiry-dialog__inner {
-      border-radius: 0;
-    }
-  }
-
-  .enquiry-dialog[open] {
-    animation: dialog-in 700ms var(--ease-cinematic);
-  }
-
-  @keyframes dialog-in {
-    from {
-      opacity: 0;
-      transform: translateY(1.5rem) scale(0.985);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  .stage-seam {
-    background: linear-gradient(90deg, transparent, var(--color-amber), transparent);
-    transform: scaleX(0);
-    transform-origin: left;
-    animation: stage-seam-in 900ms var(--ease-cinematic) forwards;
-    animation-delay: var(--stage-delay, 0ms);
-  }
-
-  @keyframes stage-seam-in {
-    to {
-      transform: scaleX(1);
-    }
-  }
-
-}
-
-@layer components {
-  /* ---- The System Lab room ------------------------------------------- */
-
-  /* The chamber is the one dark room on a light site: an instrument panel,
-     like the object itself. It re-declares the palette it was designed in,
-     so everything inside (labels, utilities, the backplates) reads light on
-     graphite without a second set of classes. */
-  .lab-chamber {
-    --color-ivory: #f2efe9;
-    --color-ivory-dim: #c9c5bd;
-    --color-muted: #9a968e;
-    --color-champagne: #e0c398;
-    --color-champagne-light: #f0dcba;
-    --color-champagne-deep: #8e7042;
-    color: var(--color-ivory-dim);
-    border-radius: var(--r);
-  }
-
-  .signal-ground {
-    background:
-      radial-gradient(120% 62% at 50% -8%, rgb(227 137 42 / 0.08) 0%, transparent 62%),
-      linear-gradient(180deg, #1a1916 0%, #121110 46%, #0c0b0a 100%);
-  }
-
-  /* A station is a light on the architecture with its name beside it. The hit
-     area is deliberately larger than the mark so it is reachable on a phone. */
-  .lab-station {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.55rem 0.7rem;
-    background: transparent;
-    border: 0;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  /* Stations on the right half hang their label inboard, so the ones at the
-     edge of the room cannot run off the edge of the frame. */
-  .lab-station[data-side="right"] {
-    flex-direction: row-reverse;
-  }
-
-  /* Idle and connected stations recede through the light and the ink, not
-     through opacity on the whole button: fading the button faded the name's
-     backplate with it and put the text straight back on the lit glass. */
-  .lab-station__node {
-    width: 0.45rem;
-    height: 0.45rem;
-    flex-shrink: 0;
-    border-radius: 9999px;
-    background: var(--color-champagne-deep);
-    box-shadow: 0 0 0 0 rgb(224 195 152 / 0.45);
-    opacity: 0.62;
-    transition:
-      opacity 700ms var(--ease-cinematic),
-      background-color 600ms var(--ease-cinematic),
-      box-shadow 700ms var(--ease-cinematic);
-  }
-
-  .lab-station[data-state="connected"] .lab-station__node {
-    opacity: 0.9;
-  }
-
-  .lab-station[data-state="active"] .lab-station__node {
-    opacity: 1;
-  }
-
-  .lab-station[data-state="connected"] .lab-station__node {
-    background: var(--color-champagne);
-    box-shadow: 0 0 10px 1px rgb(224 195 152 / 0.4);
-  }
-
-  .lab-station[data-state="active"] .lab-station__node {
-    background: var(--color-champagne-light);
-    box-shadow:
-      0 0 16px 3px rgb(240 220 186 / 0.7),
-      0 0 44px 10px rgb(224 195 152 / 0.28);
-  }
-
-  .lab-station__name {
-    position: relative;
-    isolation: isolate;
-    font-family: var(--font-sans);
-    font-size: 0.78rem;
-    font-weight: 400;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-    text-shadow: 0 1px 10px rgb(4 4 5 / 0.9), 0 1px 2px rgb(4 4 5 / 0.8);
-    transition: color 600ms var(--ease-cinematic);
-  }
-
-  /* A name is signage on lit glass. The plate behind it is a photograph, so
-     its contrast is not a fixed number — this backplate makes it one: at
-     90% black even a pure-white pixel behind it leaves muted ink at 4.6:1.
-     Drawn outside the text box, so it moves nothing. */
-  .lab-station__name::before {
-    content: "";
-    position: absolute;
-    inset: -0.3em -0.6em;
-    z-index: -1;
-    background: rgb(5 5 6 / 0.9);
-  }
-
-  .lab-station[data-state="connected"] .lab-station__name {
-    color: var(--color-ivory-dim);
-  }
-
-  .lab-station[data-state="active"] .lab-station__name {
-    color: var(--color-champagne-light);
-  }
-
-  @media (max-width: 63.99rem) {
-    .lab-station__name {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    .lab-station {
-      padding: 0.9rem;
-      opacity: 1;
-    }
-  }
-
-  /* Light running along the handoff, rather than a static line drawn on top. */
-  .lab-thread {
-    stroke-dasharray: 5 7;
-    animation: lab-thread-travel 2.4s linear infinite;
-  }
-
-  .lab-thread--secondary {
-    animation-duration: 3.6s;
-  }
-
-  @keyframes lab-thread-travel {
-    to {
-      stroke-dashoffset: -24;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .lab-thread {
-      animation: none;
-      stroke-dasharray: none;
-    }
+    --z: 12px;
+    transform: translateY(-2px);
   }
 }
-
-/* ==========================================================================
-   REVEALS
-   ========================================================================== */
-
-@layer utilities {
-  .reveal {
-    opacity: 1;
-    transform: none;
-  }
-
-  .js .reveal {
-    opacity: 0;
-    transform: translateY(1.4rem);
-    filter: blur(6px);
-    transition:
-      opacity var(--duration-reveal) var(--ease-cinematic),
-      transform var(--duration-reveal) var(--ease-cinematic),
-      filter var(--duration-reveal) var(--ease-cinematic);
-    transition-delay: var(--reveal-delay, 0ms);
-  }
-
-  .js .reveal[data-revealed="true"] {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-
-  /*
-   * The first screen never waits for JavaScript. Its content arrives with a
-   * CSS-only focus pull that starts at first paint and never touches
-   * opacity, so it is visible (and the largest paint lands) before hydration.
-   */
-  .js main > section:first-of-type .reveal {
-    opacity: 1;
-    transform: none;
-    filter: none;
-    transition: none;
-    animation: arrive var(--duration-reveal) var(--ease-cinematic) both;
-    animation-delay: var(--reveal-delay, 0ms);
-  }
-
-  @keyframes arrive {
-    from {
-      transform: translateY(0.9rem);
-      filter: blur(5px);
-    }
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  .no-scroll {
-    overflow: hidden;
-  }
-
-  /* Enquiry: the server-rendered static form (see EnquiryFlow "static"). */
-  .js [data-enq-section]:not([data-enq-preview]) {
-    display: none;
-  }
-
-  html:not(.js) [data-enq-js-only] {
-    display: none;
-  }
-
-  html:not(.js) [data-enq-section] + [data-enq-section] {
-    margin-top: 3.5rem;
-  }
-
-  @supports selector(:has(*)) {
-    html:not(.js) [data-enq-branch] {
-      display: none;
-    }
-    html:not(.js) form:has([name="focus"][value="website"]:checked) [data-enq-branch="website"],
-    html:not(.js) form:has([name="focus"][value="follow-up"]:checked) [data-enq-branch="follow-up"],
-    html:not(.js) form:has([name="focus"][value="automation"]:checked) [data-enq-branch="automation"],
-    html:not(.js) form:has([name="focus"][value="ai"]:checked) [data-enq-branch="ai"],
-    html:not(.js) form:has([name="focus"][value="systems"]:checked) [data-enq-branch="systems"],
-    html:not(.js) form:has([name="focus"][value="discoverability"]:checked) [data-enq-branch="discoverability"],
-    html:not(.js) form:has([name="focus"][value="not-sure"]:checked) [data-enq-branch="not-sure"] {
-      display: block;
-    }
-  }
+.btn:active {
+  --z: 2px;
+  transform: translateY(3px);
+  transition-duration: 0.05s;
+}
+.btn[aria-disabled="true"],
+.btn:disabled {
+  --z: 1px;
+  transform: translateY(3px);
+  cursor: default;
 }
 
-/* ==========================================================================
-   REDUCED MOTION — content never waits on an animation
-   ========================================================================== */
+/* A choice. Chosen means pushed in and coloured. */
+.chip {
+  position: relative;
+  display: inline-block;
+}
+.chip input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.chip span,
+button.chip {
+  --z: 6px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0.5em 1em;
+  font-weight: 500;
+  line-height: 1.15;
+  background: var(--top);
+  color: var(--top-ink);
+  border-radius: var(--r);
+  transition:
+    --z 0.14s ease-out,
+    transform 0.14s ease-out;
+}
+.chip input:checked + span,
+button.chip[aria-pressed="true"],
+button.chip:active {
+  --z: 1px;
+  transform: translateY(3px);
+  background: var(--ink);
+  color: var(--ground);
+}
+.chip input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 10px;
+}
+
+/* ── things you type into ─────────────────────────────────────────────── */
+
+.field {
+  display: block;
+}
+.field > span,
+.legend {
+  display: block;
+  margin-bottom: 0.4em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.field > span em,
+.legend em {
+  font-style: normal;
+  font-weight: 400;
+}
+.well {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.95em 0.95em 0.75em;
+  border: 0;
+  border-radius: var(--r);
+  background: var(--well);
+  color: var(--ink);
+  line-height: 1.3;
+  appearance: none;
+  box-shadow:
+    inset 0 0 0 1.5px var(--ink),
+    inset calc(var(--sx) * 1.5px) calc(3px + var(--sy) * 1.5px) 0 1px var(--shade);
+}
+.well::placeholder {
+  color: var(--ink);
+  opacity: 0.72;
+}
+.well:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.well[aria-invalid="true"] {
+  box-shadow:
+    inset 0 0 0 3px #a3130b,
+    inset calc(var(--sx) * 1.5px) calc(3px + var(--sy) * 1.5px) 0 1px var(--shade);
+}
+textarea.well {
+  min-height: 8.5em;
+  resize: vertical;
+}
+.fault {
+  margin-top: 0.45em;
+  font-weight: 600;
+  font-size: var(--small);
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 26px;
+  align-items: center;
+}
+
+/* ── questions that open ──────────────────────────────────────────────── */
+
+.ask {
+  border-top: 2px solid var(--ink);
+}
+.ask:last-of-type {
+  border-bottom: 2px solid var(--ink);
+}
+.ask summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 1.05em 0;
+  font-weight: 600;
+  font-size: var(--lede);
+  line-height: 1.25;
+  list-style: none;
+}
+.ask summary::-webkit-details-marker {
+  display: none;
+}
+.ask summary::after {
+  content: "";
+  flex: none;
+  width: 0.66em;
+  height: 0.66em;
+  margin: 0.12em 0.3em 0 0;
+  border: solid var(--ink);
+  border-width: 0 0.15em 0.15em 0;
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+.ask[open] summary::after {
+  transform: translateY(0.35em) rotate(225deg);
+}
+.ask p {
+  padding: 0 2.5em 1.4em 0;
+  max-width: 40em;
+}
+
+/* ── moving between pages: a building’s shadow passes over ────────────── */
+
+@keyframes passing {
+  from {
+    transform: translateX(-12%) skewX(-24deg);
+  }
+  to {
+    transform: translateX(150%) skewX(-24deg);
+  }
+}
+.passing {
+  position: fixed;
+  z-index: 40;
+  inset: 0 -30%;
+  background: #0b0a09;
+  pointer-events: none;
+  animation: passing 0.52s cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1149,28 +516,17 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
-
-  .js .reveal,
-  .js main > section:first-of-type .reveal,
-  .reveal {
-    opacity: 1;
-    transform: none;
-    filter: none;
-    animation: none;
+  .passing {
+    display: none;
   }
 }
 
-/* Hairline grids draw their dividers as 1px gaps over a hairline ground.
-   That ground waits for its cells: before they fade in it would read as a
-   grey slab on the night background. */
-@media (prefers-reduced-motion: no-preference) {
-  .hairline-grid {
-    transition: background-color 900ms var(--ease-cinematic);
+@media print {
+  .plot > canvas {
+    display: none;
   }
-
-  .js .hairline-grid:has(> .reveal:not([data-revealed="true"])) {
-    background-color: transparent;
+  .painted {
+    visibility: visible !important;
   }
 }

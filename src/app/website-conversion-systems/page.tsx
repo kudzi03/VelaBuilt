@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
-import { getService } from "@/content/services";
-import { pageMetadata } from "@/lib/seo";
-import { ServicePage } from "@/components/pages/ServicePage";
+import { ServicePage, serviceMetadata } from "@/components/site/ServicePage";
+import { Visit } from "@/scenes/Visit";
 
-const service = getService("website-conversion-systems");
+export const metadata = serviceMetadata("website-conversion-systems");
 
-export const metadata: Metadata = pageMetadata({
-  title: "Websites that make it easy to get in touch",
-  description: service.summary,
-  path: `/${service.slug}`,
-});
-
-export default function Page() {
-  return <ServicePage service={service} focus="website" />;
+export default function WebsitesPage() {
+  return (
+    <ServicePage slug="website-conversion-systems" also={["website-engine-optimization", "ai-systems"]}>
+      <Visit />
+    </ServicePage>
+  );
 }

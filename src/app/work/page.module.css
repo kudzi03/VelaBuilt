@@ -1,0 +1,95 @@
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px clamp(32px, 6vw, 110px);
+  align-items: end;
+  padding-top: calc(var(--head) + clamp(56px, 7vw, 110px));
+}
+.one {
+  padding-bottom: clamp(100px, 11vw, 180px);
+}
+.name {
+  --plot-pad: clamp(56px, 7vw, 120px) var(--m) clamp(84px, 9vw, 150px);
+}
+.name > div {
+  height: clamp(150px, 19vw, 330px);
+}
+.big {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 32px clamp(40px, 5vw, 90px);
+  align-items: end;
+}
+.flip {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+.big a > img {
+  --z: 28px;
+  transition:
+    --z 0.3s cubic-bezier(0.3, 0.8, 0.3, 1),
+    transform 0.3s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+@media (hover: hover) {
+  .big a:hover > img {
+    --z: 40px;
+    transform: translateY(-5px);
+  }
+}
+.words {
+  display: grid;
+  gap: 12px;
+  max-width: 30em;
+}
+.label {
+  font-weight: 500;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+}
+.links a {
+  padding-block: 0.4em;
+}
+
+.film {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  gap: 48px clamp(48px, 9vw, 170px);
+  align-items: center;
+  padding-block: clamp(90px, 10vw, 160px);
+}
+.screen {
+  --z: 30px;
+  position: relative;
+  overflow: visible;
+  background: #000;
+}
+.screen video {
+  width: 100%;
+  border-radius: var(--r);
+}
+.screen button {
+  position: absolute;
+  left: 24px;
+  bottom: 28px;
+}
+
+@media (max-width: 760px) {
+  .head,
+  .big,
+  .flip,
+  .film {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .name > div {
+    height: 40vw;
+  }
+  .big {
+    gap: 48px;
+  }
+  .flip > .words {
+    order: 1;
+  }
+}

@@ -1,114 +1,148 @@
 import type { Metadata } from "next";
-import { workByCategory, workCategories, workItems } from "@/content/work";
-import { pageMetadata } from "@/lib/seo";
+import Image from "next/image";
+import Link from "next/link";
+import { Go } from "@/components/site/Page";
+import { works } from "@/content/work";
+import { Ground } from "@/day/Ground";
+import { Plot } from "@/day/Plot";
 import { breadcrumbSchema, graph } from "@/lib/schema";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { WorkGrid } from "@/components/work/WorkGrid";
-import { Reveal } from "@/components/ui/Reveal";
-import { Label } from "@/components/ui/Primitives";
-import { StartProjectLink } from "@/components/enquiry/StartProjectLink";
+import { absoluteUrl, pageMetadata } from "@/lib/seo";
+import { Film } from "./Film";
+import css from "./page.module.css";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Work",
+  title: "Our work",
   description:
-    "Explore websites and working examples from VelaBuilt. Each is clearly marked as client work, a concept or a demonstration.",
+    "Websites VelaBuilt has made for Kingson Engineering and Cardio Life, both live to visit, plus a restaurant we invented and a 30-second film of our own.",
   path: "/work",
 });
 
-const crumbs = [
-  { name: "Home", path: "/" },
-  { name: "Work", path: "/work" },
+const [kingson, cardio, ember, dot] = works as readonly [
+  (typeof works)[number],
+  (typeof works)[number],
+  (typeof works)[number],
+  (typeof works)[number],
 ];
 
 export default function WorkPage() {
-  const clientWork = workByCategory("client-work");
-
   return (
     <>
-
-      <section data-chapter="page-work" className="page-hero">
-
-        <div className="shell relative">
-          <Breadcrumbs crumbs={crumbs} />
-
-          <Reveal className="mt-10">
-            <Label>Real work · Clear examples</Label>
-            <h1 className="display-xl mt-6 max-w-[13ch]">
-              Explore our work.
-            </h1>
-          </Reveal>
-
-          <Reveal delay={120}>
-            <p className="lede mt-9 max-w-[54ch]">
-              See what we have built and how it works. We clearly mark work done
-              for a client, ideas for possible projects and examples using sample information.
-            </p>
-          </Reveal>
+      <Ground hour="noon" from={700} to={740} label="Our work" id="top">
+        <div className={`wrap ${css.head}`}>
+          <h1 className="t2">Our work</h1>
+          <p className="lede">
+            The first two are real businesses, and their sites are live. Open them on your phone and be as picky as you like. The other
+            two we made for ourselves.
+          </p>
         </div>
-      </section>
 
-      <div className="sheet" data-chapter="reading">
-
-      {/* Client work: honest about being empty until it isn't. */}
-      <section aria-labelledby="client-heading" className="relative py-16">
-        <div className="shell">
-          <Reveal>
-            <h2 id="client-heading" className="display-md">
-              Client work
-            </h2>
-          </Reveal>
-
-          {clientWork.length > 0 ? (
-            <div className="mt-10">
-              <WorkGrid items={clientWork} />
+        <article className={css.one}>
+          <Plot className={css.name} sign={kingson.sign} hour="noon" from={700} to={745} height={0.36} wide={[1160, 330]} tall={[350, 170]} lines={2} />
+          <div className={`wrap ${css.big}`}>
+            <Link href={kingson.href} aria-label="How we made the Kingson Engineering website">
+              <Image
+                className="slab"
+                src="/work/kingson-engineering/desktop.webp"
+                width={1600}
+                height={1000}
+                sizes="(max-width: 760px) 92vw, 62vw"
+                alt="Kingson Engineering’s home page: the words Steelwork. Fabricated here. over a steel frame going up on site."
+                priority
+              />
+            </Link>
+            <div className={css.words}>
+              <h2 className="t3">{kingson.title}</h2>
+              <p className={css.label}>{kingson.label}</p>
+              <p>{kingson.what}</p>
+              <p className={css.links}>
+                <Link href={kingson.href}>How we made it</Link>
+                <a href={kingson.live}>Visit the live site</a>
+              </p>
             </div>
-          ) : (
-            <Reveal delay={100}>
-              <div className="reading-ground mt-10">
-                <p className="max-w-[58ch] text-[1.05rem] leading-relaxed text-[color:var(--color-ivory-dim)]">
-                  Client projects appear here once they are delivered and the
-                  client has agreed to be named.
-                </p>
-              </div>
-            </Reveal>
-          )}
-        </div>
-      </section>
-
-      <section aria-labelledby="other-heading" className="relative py-16 pb-28">
-        <div className="shell">
-          <Reveal>
-            <h2 id="other-heading" className="display-md">
-              Ideas &amp; working examples
-            </h2>
-          </Reveal>
-          <div className="mt-10">
-            <WorkGrid items={workItems.filter((item) => item.category !== "client-work")} />
           </div>
+        </article>
+      </Ground>
 
-          <Reveal delay={140} className="mt-14">
-            <StartProjectLink variant="primary">Start a project</StartProjectLink>
-          </Reveal>
-        </div>
-      </section>
+      <Ground hour="late" from={640} to={690} label="Cardio Life" id="cardio-life">
+        <article className={css.one}>
+          <Plot className={css.name} sign={cardio.sign} hour="late" from={640} to={690} height={0.36} wide={[1160, 230]} tall={[350, 170]} lines={2} />
+          <div className={`wrap ${css.big} ${css.flip}`}>
+            <div className={css.words}>
+              <h2 className="t3">{cardio.title}</h2>
+              <p className={css.label}>{cardio.label}</p>
+              <p>{cardio.what}</p>
+              <p className={css.links}>
+                <Link href={cardio.href}>How we made it</Link>
+                <a href={cardio.live}>Visit the live site</a>
+              </p>
+            </div>
+            <Link href={cardio.href} aria-label="How we made the Cardio Life website">
+              <Image
+                className="slab"
+                src="/work/cardio-life/desktop.webp"
+                width={1600}
+                height={1000}
+                sizes="(max-width: 760px) 92vw, 62vw"
+                alt="Cardio Life’s home page: a first aid session beside a panel showing its accreditation."
+              />
+            </Link>
+          </div>
+        </article>
+      </Ground>
 
-      </div>
+      <Ground hour="night" from={1274} to={1300} label="Ember & Grain" id="ember-and-grain">
+        <article className={css.one}>
+          <Plot className={css.name} sign={ember.sign} hour="night" from={1274} to={1274} height={0.34} wide={[1160, 250]} tall={[350, 170]} lines={2} />
+          <div className={`wrap ${css.big}`}>
+            <Link href={ember.href} aria-label="Walk into Ember & Grain">
+              <Image
+                className="slab"
+                src="/demo/ember/interior.webp"
+                width={1536}
+                height={1024}
+                sizes="(max-width: 760px) 92vw, 62vw"
+                alt="The dining room of an invented restaurant, lit low, with the tables set."
+              />
+            </Link>
+            <div className={css.words}>
+              <h2 className="t3">{ember.title}</h2>
+              <p className={css.label}>{ember.label}.</p>
+              <p>{ember.what}</p>
+              <p className={css.links}>
+                <Link href={ember.href}>Walk in</Link>
+              </p>
+            </div>
+          </div>
+        </article>
+      </Ground>
+
+      <Ground hour="midnight" from={1430} to={1440} label="The Dot" id="the-dot">
+        <article className={`wrap ${css.film}`}>
+          <Film />
+          <div className={css.words}>
+            <h2 className="t2">{dot.title}</h2>
+            <p className="lede">{dot.label}.</p>
+            <p>{dot.what} We wrote it, designed it and animated it to see how much of that story fits in half a minute.</p>
+            <p className="small">It has sound, so mind who’s next to you.</p>
+          </div>
+        </article>
+      </Ground>
+
+      <Go text="There’s room for one more name up here." />
 
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: graph([
-            breadcrumbSchema(crumbs),
+            breadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Our work", path: "/work" },
+            ]),
             {
-              "@type": "CollectionPage",
-              name: "Work — VelaBuilt",
-              description:
-                "Client work, ideas and working examples, each clearly marked for what it is.",
-              about: workCategories.map((category) => ({
-                "@type": "Thing",
-                name: category.label,
-                description: category.definition,
-              })),
+              "@type": "ItemList",
+              itemListElement: works
+                .filter((w) => w.kind === "client")
+                .map((w, i) => ({ "@type": "ListItem", position: i + 1, name: w.title, url: absoluteUrl(w.href) })),
             },
           ]),
         }}

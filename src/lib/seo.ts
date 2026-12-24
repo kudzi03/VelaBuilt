@@ -32,7 +32,7 @@ export function pageMetadata({
   noIndex = false,
 }: PageMetadataInput): Metadata {
   const url = absoluteUrl(path);
-  const fullTitle = bareTitle ? title : `${title} — ${site.name}`;
+  const fullTitle = bareTitle ? title : `${title} | ${site.name}`;
 
   return {
     title: fullTitle,

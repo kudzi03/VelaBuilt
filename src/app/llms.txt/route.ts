@@ -1,7 +1,7 @@
 import { site, disclosures } from "@/content/site";
 import { services } from "@/content/services";
 import { faqsFor } from "@/content/faq";
-import { workItems } from "@/content/work";
+import { works } from "@/content/work";
 
 /**
  * /llms.txt — a plain-text summary for machine readers, generated from the
@@ -23,15 +23,15 @@ export function GET() {
     "",
     ...services.map(
       (s) =>
-        `- [${s.name}](${site.url}/${s.slug}): ${s.summary} Includes: ${s.items.map((i) => i.name).join(", ")}.`,
+        `- [${s.name}](${site.url}/${s.slug}): ${s.summary} Includes: ${s.does.map((i) => i.name).join(", ")}.`,
     ),
     "",
     "## Work",
     "",
-    ...workItems
-      .filter((w) => w.category === "client-work")
-      .map((w) => `- [${w.title}](${site.url}${w.href ?? "/work"}) (${w.context}): ${w.response}`),
-    "- Only work listed here as client work is delivered client work. System demos run on sample data.",
+    ...works
+      .filter((w) => w.kind === "client")
+      .map((w) => `- [${w.title}](${site.url}${w.href}) (${w.label}): ${w.what}`),
+    "- Only the projects above are client work. Every other business named on this site is an invented example.",
     "",
     "## Plain answers",
     "",
@@ -43,7 +43,7 @@ export function GET() {
     "## Contact",
     "",
     `- Email: ${site.email}`,
-    `- Enquiry: ${site.url}/start`,
+    `- Start a project: ${site.url}/start`,
     "",
   ];
   return new Response(lines.join("\n"), {

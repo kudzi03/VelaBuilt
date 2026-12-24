@@ -9,11 +9,11 @@
 
 export const FOCUS_OPTIONS = [
   "website",
-  "follow-up",
-  "automation",
-  "ai",
-  "systems",
   "discoverability",
+  "ai",
+  "follow-up",
+  "systems",
+  "automation",
   "not-sure",
 ] as const;
 
@@ -181,29 +181,13 @@ export const timelineStep: FlowStep = {
   ],
 };
 
-/**
- * The /start intro line for a visitor who arrived from a specific promise.
- * Three calls to action offer something particular — "Show me what you’d
- * change", "Map my follow-up", "Check my discoverability" — and each
- * pre-answers the first question, so the page restates that offer instead of
- * the general one. Any other focus keeps the general intro.
- */
-export const focusIntro: Partial<Record<Focus, string>> = {
-  website:
-    "Three short questions about your website. A person reads every one, and replies with what we would change, including when we are not the right people for it.",
-  "follow-up":
-    "Three short questions about how inquiries are followed up. A person reads every one, and replies with where it breaks down, including when we are not the right people for it.",
-  discoverability:
-    "Three short questions about how customers find you. A person reads every one, and replies with what is stopping them, including when we are not the right people for it.",
-};
-
 export const focusLabel: Record<Focus, string> = {
-  website: "Website",
-  "follow-up": "Follow-up / sales process",
-  automation: "Reducing repeat work",
-  ai: "AI help",
-  systems: "Business tools",
-  discoverability: "Getting found online",
+  website: "A website",
+  discoverability: "Getting found",
+  ai: "Answering calls and messages",
+  "follow-up": "Following up",
+  systems: "Keeping track",
+  automation: "Less admin",
   "not-sure": "Not sure yet",
 };
 

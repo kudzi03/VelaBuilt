@@ -1,0 +1,169 @@
+.work {
+  overflow: clip;
+}
+.head {
+  display: grid;
+  gap: 20px;
+  padding-top: clamp(84px, 10vw, 150px);
+  padding-bottom: clamp(48px, 6vw, 90px);
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  gap: 32px clamp(40px, 5vw, 90px);
+  align-items: center;
+  padding-bottom: clamp(100px, 12vw, 190px);
+}
+.flip {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.42fr);
+}
+.flip > .side {
+  order: -1;
+}
+.shot,
+.pair {
+  display: block;
+}
+.shot img,
+.pair img {
+  --z: 26px;
+  transition:
+    --z 0.3s cubic-bezier(0.3, 0.8, 0.3, 1),
+    transform 0.3s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 27%;
+  gap: clamp(28px, 3.4vw, 56px);
+  align-items: end;
+}
+.pair img:last-child {
+  --z: 44px;
+}
+@media (hover: hover) {
+  .shot:hover img,
+  .pair:hover img {
+    --z: 36px;
+    transform: translateY(-5px);
+  }
+  .pair:hover img:last-child {
+    --z: 58px;
+  }
+}
+.side {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.name {
+  --plot-pad: 30px var(--gap) 58px var(--m);
+  margin-left: calc(var(--m) * -1);
+  margin-right: calc(var(--gap) * -1);
+}
+.name > div {
+  height: clamp(120px, 15vw, 230px);
+}
+.row:not(.flip) .name {
+  --plot-pad: 30px var(--m) 58px var(--gap);
+  margin-left: calc(var(--gap) * -1);
+  margin-right: calc(var(--m) * -1);
+}
+.facts {
+  position: relative;
+}
+.label {
+  font-weight: 500;
+  margin: 0.25em 0 0.7em;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  margin-top: 0.7em;
+}
+.links a {
+  padding-block: 0.4em;
+}
+
+/* ── the two after dark ───────────────────────────────────────────────── */
+
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.patch {
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+  color: var(--ink);
+  text-decoration: none;
+}
+.patch :global(.box) {
+  height: clamp(140px, 18vw, 290px);
+}
+.after {
+  --plot-pad: clamp(64px, 7vw, 120px) var(--m) clamp(64px, 6vw, 100px);
+}
+.cap {
+  position: relative;
+  padding: 0 var(--m) clamp(40px, 5vw, 76px);
+  max-width: 34em;
+}
+.cap b {
+  display: block;
+  font-size: var(--t3);
+  letter-spacing: -0.016em;
+  font-weight: 600;
+}
+.cap u {
+  white-space: nowrap;
+  text-underline-offset: 0.18em;
+}
+
+/* ── the empty plot ───────────────────────────────────────────────────── */
+
+.yours {
+  padding-bottom: clamp(64px, 8vw, 120px);
+}
+.empty {
+  --plot-pad: clamp(80px, 9vw, 150px) var(--m) clamp(60px, 7vw, 110px);
+}
+.empty > div {
+  height: clamp(190px, 26vw, 400px);
+}
+.next {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 40px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@media (max-width: 760px) {
+  .row,
+  .flip,
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flip > .side {
+    order: 0;
+  }
+  .row .name,
+  .row:not(.flip) .name {
+    --plot-pad: 12px var(--m) 40px;
+    margin-inline: calc(var(--m) * -1);
+  }
+  .name > div {
+    height: 31vw;
+  }
+  .row {
+    gap: 44px;
+  }
+  .pair {
+    gap: 30px;
+  }
+  .patch :global(.box) {
+    height: 38vw;
+  }
+}

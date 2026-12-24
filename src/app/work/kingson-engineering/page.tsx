@@ -1,115 +1,128 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
-import { workItems } from "@/content/work";
-import { pageMetadata } from "@/lib/seo";
-import { breadcrumbSchema, graph } from "@/lib/schema";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { ArrowRight, CategoryBadge, Label } from "@/components/ui/Primitives";
-import { Reveal } from "@/components/ui/Reveal";
-import { StartProjectLink } from "@/components/enquiry/StartProjectLink";
+import { Go, PageHead, Points } from "@/components/site/Page";
+import css from "@/components/site/Page.module.css";
+import { works } from "@/content/work";
+import { Ground } from "@/day/Ground";
+import { ORGANIZATION_ID, breadcrumbSchema, graph } from "@/lib/schema";
+import { absoluteUrl, pageMetadata } from "@/lib/seo";
+
+const PATH = "/work/kingson-engineering";
+const project = works.find((w) => w.href === PATH)!;
 
 export const metadata: Metadata = pageMetadata({
-  title: "Kingson Engineering — steelwork & fabrication, Zimbabwe",
+  title: "Kingson Engineering’s website",
   description:
-    "A cinematic steelwork website with project films, detailed service pages and a clear quotation journey, designed and built by VelaBuilt.",
-  path: "/work/kingson-engineering",
+    "How VelaBuilt made the website for Kingson Engineering, a steelwork and fabrication business in Harare: real projects first, every service explained, and a clear list of what to send for a price.",
+  path: PATH,
 });
 
-const project = workItems.find((item) => item.slug === "kingson-engineering")!;
-const crumbs = [
-  { name: "Home", path: "/" },
-  { name: "Work", path: "/work" },
-  { name: "Kingson Engineering", path: "/work/kingson-engineering" },
-];
-
-const decisions = [
+const QUESTIONS = [
   {
-    title: "Let the work lead.",
-    body: "Large project photography, restrained typography and integrated films bring the workshop and steel structures into view. The visual direction comes from the work itself, giving the business a distinctive presence across desktop and mobile.",
+    name: "Can they handle a job like mine?",
+    body: "Their own projects come first, big enough to see the welds, with short films from the sites in between. Nobody has to imagine what they do.",
   },
   {
-    title: "Make technical detail useful.",
-    body: "Dedicated service pages explain structural steel, roofing, laser cutting, fabrication and cranage. Material ranges, specifications and helpful answers give visitors the detail they need before starting a conversation.",
+    name: "Do they do this exact thing?",
+    body: "Structural steel, roofing, laser cutting, fabrication and cranage each have a page, with the materials they work in, the specifications, and answers to what people ask.",
   },
   {
-    title: "Turn interest into a clear brief.",
-    body: "Quotation guidance explains which drawings, dimensions and material details to send. Service-aware enquiries and direct contact options make the next step clear, including when a customer has no drawings yet.",
+    name: "What do I need to send?",
+    body: "A plain list of the drawings, dimensions and material details that go into a price. It also says what to do if you don’t have drawings yet, because plenty of people don’t.",
   },
   {
-    title: "Build for the way people browse.",
-    body: "Responsive images, video fallbacks and reduced-motion support keep the experience usable across devices. Search metadata and structured service information make the same content easier for search tools to understand.",
+    name: "How do I reach them?",
+    body: "Call, WhatsApp, email, or an inquiry form that already knows which service you were reading about.",
   },
 ];
 
-export default function KingsonEngineeringPage() {
+export default function KingsonPage() {
   return (
     <>
-      <section data-chapter="page-project" className="page-hero">
-        <div className="shell relative">
-          <Breadcrumbs crumbs={crumbs} />
-          <Reveal className="mt-10">
-            <CategoryBadge tone="champagne">Client Work</CategoryBadge>
-            <h1 className="display-xl mt-6 max-w-[14ch]">Kingson Engineering.</h1>
-            <p className="label mt-5">{project.context}</p>
-            <p className="lede mt-9 max-w-[48ch]">{project.response}</p>
-            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-9">
-              <span>Visit the live site</span><ArrowRight />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-          </Reveal>
+      <PageHead
+        sign={project.sign}
+        lines={2}
+        title="Kingson Engineering"
+        lede="Steelwork and fabrication, from Tynwald in Harare. They build things you can see from down the road. Their website had to look like it came from the same people."
+        hour="noon"
+        from={690}
+        to={750}
+      >
+        <a href={project.live} className="slab btn" data-main="">
+          Visit the live site
+        </a>
+      </PageHead>
+
+      <Ground hour="noon" from={750} to={770} label="The website" id="site">
+        <div className={`wrap ${css.shots}`}>
+          <Image
+            className={`slab ${css.photo}`}
+            src="/work/kingson-engineering/desktop.webp"
+            width={1600}
+            height={1000}
+            sizes="(max-width: 760px) 92vw, 66vw"
+            alt="Kingson Engineering’s home page on a laptop: the words Steelwork. Fabricated here. over a steel frame going up, with buttons to ask for a quote or see projects."
+          />
+          <Image
+            className={`slab ${css.photo}`}
+            src="/work/kingson-engineering/mobile.webp"
+            width={780}
+            height={1328}
+            sizes="(max-width: 760px) 58vw, 22vw"
+            alt="The same page on a phone."
+          />
         </div>
-      </section>
+      </Ground>
 
-      <div className="sheet" data-chapter="reading">
-        <section aria-label="The delivered website" className="shell pb-8">
-          <Reveal>
-            <figure className="panel overflow-hidden !border-0">
-              <Image src="/work/kingson-engineering/desktop.webp" alt="Kingson Engineering’s live website on desktop, presenting its steelwork and quotation journey." width={1600} height={1000} sizes="(min-width: 1280px) 1200px, 100vw" className="block h-auto w-full" />
-              <figcaption className="px-6 py-4 text-sm text-[color:var(--color-muted)]">The delivered Kingson Engineering website.</figcaption>
-            </figure>
-          </Reveal>
-        </section>
+      <Ground hour="afternoon" from={860} to={900} label="What a customer wants to know" id="questions">
+        <div className={`wrap pad ${css.section}`}>
+          <h2 className="t2">Four things a customer wants to know, in order</h2>
+          <Points items={QUESTIONS} />
+        </div>
+      </Ground>
 
-        <section aria-labelledby="brief-heading" className="shell grid gap-10 py-16 lg:grid-cols-2">
-          <Reveal>
-            <Label>The brief</Label>
-            <h2 id="brief-heading" className="display-md mt-5">Show the craft. Explain the capability.</h2>
-            <p className="mt-6 max-w-[50ch] leading-relaxed">Kingson Engineering is a steelwork and fabrication business in Harare, Zimbabwe. The website needed to present the physical work with confidence while helping customers understand the services and prepare an enquiry.</p>
-            <p className="mt-5 max-w-[50ch] leading-relaxed text-[color:var(--color-muted)]">{project.problem}</p>
-          </Reveal>
-          <Reveal delay={120}>
-            <Label>What we delivered</Label>
-            <ul className="mt-6 flex flex-wrap gap-3">
-              {project.disciplines.map((discipline) => <li key={discipline} className="label border border-[color:var(--color-hairline)] px-4 py-3">{discipline}</li>)}
-            </ul>
-          </Reveal>
-        </section>
+      <Ground hour="evening" from={1000} to={1040} label="On a phone, on a site" id="phones">
+        <div className={`wrap pad ${css.unless}`}>
+          <h2 className="t3">On a phone, on a building site</h2>
+          <p className="t1">
+            The pictures shrink to suit the screen. If a film can’t play, a still takes its place, and people who’ve asked for less motion
+            get less motion.
+          </p>
+        </div>
+      </Ground>
 
-        <section aria-labelledby="approach-heading" className="shell py-16">
-          <Reveal><Label>The approach</Label><h2 id="approach-heading" className="display-lg mt-5 max-w-[20ch]">A strong first impression, with the detail to back it up.</h2></Reveal>
-          <div className="mt-12 grid gap-10 md:grid-cols-2">
-            {decisions.map((decision, index) => <Reveal key={decision.title} delay={index * 90}><h3 className="display-sm">{decision.title}</h3><p className="mt-5 max-w-[52ch] leading-relaxed text-[color:var(--color-muted)]">{decision.body}</p></Reveal>)}
-          </div>
-        </section>
+      <Ground hour="noon" from={760} to={800} label="Results" id="results">
+        <div className={`wrap pad ${css.unless}`}>
+          <h2 className="t3">And the results?</h2>
+          <p className="lede">
+            We haven’t measured any we could put our name to, so there are no numbers here. The site is live, and that’s the fairest way to
+            judge it.
+          </p>
+        </div>
+      </Ground>
 
-        <section aria-labelledby="result-heading" className="shell grid items-center gap-12 py-16 lg:grid-cols-2">
-          <Reveal className="mx-auto w-full max-w-[390px]">
-            <Image src="/work/kingson-engineering/mobile.webp" alt="The Kingson Engineering website on a phone." width={780} height={1328} sizes="(min-width: 768px) 390px, 90vw" className="h-auto w-full border border-[color:var(--color-hairline)]" />
-          </Reveal>
-          <Reveal delay={120}>
-            <Label>The delivered experience</Label>
-            <h2 id="result-heading" className="display-md mt-5">From seeing the work to asking for a price.</h2>
-            <p className="mt-6 max-w-[48ch] leading-relaxed">A complete website that combines visual storytelling, practical technical information and an enquiry journey suited to the way steelwork is quoted. Explore the live site to see the films, service pages and interactions in context.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">View live site <ArrowRight /><span className="sr-only">(opens in a new tab)</span></a>
-              <StartProjectLink variant="ghost">Start a project</StartProjectLink>
-            </div>
-            <Link href="/work" className="btn btn-ghost mt-6">Back to all work <ArrowRight /></Link>
-          </Reveal>
-        </section>
-      </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph([breadcrumbSchema(crumbs)]) }} />
+      <Go text="Got work worth showing?" label="Talk about a website" href="/start?focus=website" />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: graph([
+            breadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Our work", path: "/work" },
+              { name: project.title, path: PATH },
+            ]),
+            {
+              "@type": "CreativeWork",
+              name: "Kingson Engineering website",
+              url: absoluteUrl(PATH),
+              sameAs: project.live,
+              creator: { "@id": ORGANIZATION_ID },
+              about: { "@type": "Organization", name: project.title, url: project.live },
+            },
+          ]),
+        }}
+      />
     </>
   );
 }

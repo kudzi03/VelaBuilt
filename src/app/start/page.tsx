@@ -1,118 +1,64 @@
 import type { Metadata } from "next";
-import { FOCUS_OPTIONS, focusIntro, type Focus } from "@/content/enquiry-flow";
-import { site } from "@/content/site";
+import { Sent, StartForm } from "@/components/site/StartForm";
+import { FOCUS_OPTIONS, type Focus } from "@/content/enquiry-flow";
+import { services } from "@/content/services";
+import { Ground } from "@/day/Ground";
 import { formIssuedAt } from "@/lib/enquiry/form";
-import { pageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, graph } from "@/lib/schema";
-import { BookingLink, PhoneLink } from "@/components/chrome/ContactLinks";
-import { EnquiryConfirmation } from "@/components/enquiry/EnquiryConfirmation";
-import { EnquiryFlow } from "@/components/enquiry/EnquiryFlow";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { Label } from "@/components/ui/Primitives";
+import { pageMetadata } from "@/lib/seo";
+import { Next } from "@/scenes/Begin";
+import css from "@/scenes/Begin.module.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "Start a project",
-  description:
-    "Tell us what is not working — your website, follow-up or day-to-day tools — and we will reply with an honest assessment.",
+  description: "Tell VelaBuilt what’s going wrong with your website, your calls or your follow-up. A person reads it and writes back.",
   path: "/start",
 });
-
-const crumbs = [
-  { name: "Home", path: "/" },
-  { name: "Start a project", path: "/start" },
-];
 
 /** Shape of `createReference()` in src/lib/enquiry/adapter.ts. */
 const REFERENCE_PATTERN = /^VB-\d{4}-[0-9A-Z]{6}$/;
 
-const first = (value: string | string[] | undefined) =>
-  Array.isArray(value) ? value[0] : value;
+const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 /**
- * The enquiry as a real, linkable page.
- *
- * The header's button normally opens this in a dialog, but the route exists in
- * its own right: it can be linked to, opened in a new tab, indexed, and
- * submitted without JavaScript. `?focus=` pre-answers the first question when
- * a visitor arrives from a specific solution. `?sent=<reference>` is where a
- * native (no-JS) submission lands after the server accepts it.
+ * The contact form as a page of its own. `?focus=` ticks the first answer for
+ * someone arriving from a service. `?sent=` is where a form sent without
+ * scripts lands once the server has accepted it.
  */
-export default async function StartPage({
-  searchParams,
-}: {
-  readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function StartPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
-  const raw = first(params.focus);
-  const focus = FOCUS_OPTIONS.includes(raw as Focus) ? (raw as Focus) : undefined;
-  const sentParam = first(params.sent);
-  const sentReference =
-    sentParam && REFERENCE_PATTERN.test(sentParam) ? sentParam : null;
-  // Rendered per request (searchParams), so this is the time this visitor
-  // received the form — the no-JS path's equivalent of the client's timer.
-  const renderedAt = formIssuedAt();
+  const asked = first(params.focus);
+  const focus = FOCUS_OPTIONS.find((f): f is Focus => f === asked);
+  const service = services.find((s) => s.focus === focus);
+  const sent = first(params.sent);
+  const reference = sent && REFERENCE_PATTERN.test(sent) ? sent : null;
 
   return (
     <>
-
-      <section data-chapter="page-quiet" className="relative min-h-[100svh] pb-20 pt-[calc(var(--nav-height)+3.5rem)]">
-
-        <div className="shell relative">
-          <Breadcrumbs crumbs={crumbs} />
-
-          <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
-            <div>
-              <Label>Start a project</Label>
-              <h1 className="display-lg mt-6 max-w-[14ch]">
-                Tell us what is not working.
-              </h1>
-              <p className="lede mt-8 max-w-[40ch]">
-                {(focus && focusIntro[focus]) ?? (
-                  <>
-                    Four short questions. A person reads every one of them, and replies
-                    with an honest assessment — including when we are not the right
-                    people for it.
-                  </>
-                )}
-              </p>
-
-              <div className="mt-10 border-t border-[color:var(--color-hairline)] pt-8">
-                <Label>Prefer email?</Label>
-                <a
-                  href={`mailto:${site.email}`}
-                  className="mt-3 inline-block text-[color:var(--color-champagne)] underline decoration-[rgb(224_195_152/0.4)] underline-offset-4 transition-colors hover:decoration-[color:var(--color-champagne)]"
-                >
-                  {site.email}
-                </a>
-                <PhoneLink className="mt-3 block text-[color:var(--color-champagne)] underline decoration-[rgb(224_195_152/0.4)] underline-offset-4 transition-colors hover:decoration-[color:var(--color-champagne)]" />
-              </div>
-
-              {site.bookingUrl ? (
-                <div className="mt-8 border-t border-[color:var(--color-hairline)] pt-8">
-                  <BookingLink className="btn btn-ghost" />
-                </div>
-              ) : null}
-            </div>
-
-            <div className="panel min-h-[34rem]">
-              {sentReference ? (
-                <EnquiryConfirmation reference={sentReference} headingId="start-question" />
-              ) : (
-                <EnquiryFlow
-                  initialFocus={focus}
-                  variant="page"
-                  headingId="start-question"
-                  renderedAt={renderedAt}
-                />
-              )}
-            </div>
+      <Ground hour="sunrise" from={430} to={470} label="Start a project" id="top">
+        <div className={`wrap ${css.grid} ${css.page}`}>
+          <div className={css.words}>
+            <h1 className="t2">What should be different?</h1>
+            <p className="lede">
+              {service
+                ? `You were reading about ${service.nav.charAt(0).toLowerCase() + service.nav.slice(1)}, so we’ve picked that for you. Change it if it’s wrong. A person reads this and writes back.`
+                : "A few lines is plenty. A person reads it and writes back. If we’re not the right people for it, we’ll say so."}
+            </p>
+            <Next />
           </div>
+          {reference ? <Sent reference={reference} /> : <StartForm focus={focus} renderedAt={formIssuedAt()} />}
         </div>
-      </section>
-
+      </Ground>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: graph([breadcrumbSchema(crumbs)]) }}
+        dangerouslySetInnerHTML={{
+          __html: graph([
+            breadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Start a project", path: "/start" },
+            ]),
+          ]),
+        }}
       />
     </>
   );

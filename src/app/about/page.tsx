@@ -1,179 +1,101 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { disclosures, site } from "@/content/site";
-import { services } from "@/content/services";
+import { Go, PageHead, Points } from "@/components/site/Page";
+import css from "@/components/site/Page.module.css";
+import { site } from "@/content/site";
+import { Ground } from "@/day/Ground";
+import { ORGANIZATION_ID, breadcrumbSchema, graph } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
-import { breadcrumbSchema, graph } from "@/lib/schema";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { Reveal } from "@/components/ui/Reveal";
-import { ArrowRight, Label } from "@/components/ui/Primitives";
-import { StartProjectLink } from "@/components/enquiry/StartProjectLink";
 
 export const metadata: Metadata = pageMetadata({
   title: "About",
   description:
-    "VelaBuilt builds websites and practical tools that help businesses answer enquiries, follow up and stay organised.",
+    "VelaBuilt makes websites for service businesses and sets up the tools that answer calls, follow up on quotes and keep track of customers. Here’s what we’re like to work with.",
   path: "/about",
 });
 
-const crumbs = [
-  { name: "Home", path: "/" },
-  { name: "About", path: "/about" },
+const LIKE = [
+  { name: "We talk like people", body: "No jargon on the site, in the quote or on a call. If we say something you don’t follow, that’s ours to fix." },
+  { name: "We’ll tell you no", body: "If you don’t need the thing you came for, you’ll hear that before there’s an invoice." },
+  { name: "You try it before we finish it", body: "You get something that works, on your own phone, while there’s still time to change it." },
+  { name: "You keep the keys", body: "Your domain, your accounts and your customer information belong to you, and we show you how to get into all of them." },
 ];
 
-/**
- * The entity page.
- *
- * Written answer-first and kept factually identical to the Organization
- * structured data, so a person, a crawler and a language model all come away
- * describing VelaBuilt the same way.
- */
+const NOT = [
+  "Reviews we wrote ourselves.",
+  "Results we didn’t measure.",
+  "A promise of first place on Google.",
+  "An invented business that doesn’t say it’s invented.",
+];
+
 export default function AboutPage() {
   return (
     <>
+      <PageHead
+        sign={site.name}
+        title="We look after everything around the job, so you can do the job."
+        lede="VelaBuilt makes websites for service businesses, then sets up what happens after someone gets in touch: who answers, who follows up, and where it’s all written down."
+        hour="sunset"
+        from={1110}
+        to={1150}
+      />
 
-      <section data-chapter="page-studio" className="page-hero">
-
-        <div className="shell relative">
-          <Breadcrumbs crumbs={crumbs} />
-
-          <Reveal className="mt-10">
-            <Label>About</Label>
-            <h1 className="display-xl mt-6 max-w-[16ch]">
-              Websites and tools that help businesses run better.
-            </h1>
-          </Reveal>
-
-          <Reveal delay={120}>
-            <p className="lede mt-9 max-w-[58ch]">{site.longDescription}</p>
-          </Reveal>
+      <Ground hour="noon" from={740} to={780} label="What we’re like to work with" id="like">
+        <div className={`wrap pad ${css.section}`}>
+          <h2 className="t2">What we’re like to work with</h2>
+          <Points items={LIKE} />
+          <p>
+            <Link href="/approach">How a job goes, start to finish</Link>
+          </p>
         </div>
-      </section>
+      </Ground>
 
-      <div className="sheet" data-chapter="reading">
-
-      <section aria-labelledby="what-heading" className="relative py-24 lg:py-28">
-        <div className="shell grid gap-14 lg:grid-cols-[1fr_1.2fr] lg:gap-24">
-          <Reveal>
-            <Label>What we build</Label>
-            <h2 id="what-heading" className="display-md mt-5 max-w-[18ch]">
-              From first visit to follow-up.
-            </h2>
-            <p className="mt-8 max-w-[42ch] text-sm leading-relaxed text-[color:var(--color-muted)]">
-              Your website helps people understand and contact you. The tools behind it
-              help your team answer, follow up and keep track of the work.
-            </p>
-          </Reveal>
-
-          <Reveal delay={120}>
-            <ul className="border-t border-[color:var(--color-hairline)]">
-              {services.map((service) => (
-                <li key={service.slug} className="border-b border-[color:var(--color-hairline)]">
-                  <Link href={`/${service.slug}`} className="group block py-7">
-                    <div className="flex items-start justify-between gap-8">
-                      <div>
-                        <h3 className="display-sm transition-colors duration-500 group-hover:underline underline-offset-4">
-                          {service.name}
-                        </h3>
-                        <p className="mt-3 max-w-[52ch] text-sm leading-relaxed text-[color:var(--color-muted)]">
-                          {service.summary}
-                        </p>
-                      </div>
-                      <ArrowRight className="mt-3 shrink-0 transition-transform duration-500 group-hover:translate-x-1.5" />
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Answer-first block: the questions an AI assistant will be asked. */}
-      <section aria-labelledby="facts-heading" className="relative py-24 lg:py-28">
-        <div className="shell">
-          <Reveal>
-            <Label>In plain terms</Label>
-            <h2 id="facts-heading" className="display-lg mt-5 max-w-[18ch]">
-              The short version.
-            </h2>
-          </Reveal>
-
-          <dl className="mt-14 grid gap-3 md:grid-cols-2">
-            {[
-              {
-                q: "What is VelaBuilt?",
-                a: "A studio that builds websites and tools to help businesses answer enquiries, follow up and keep customer work organised.",
-              },
-              {
-                q: "Who does VelaBuilt work with?",
-                a: "Businesses whose website no longer shows the quality of their work, or whose team loses time and opportunities to missed enquiries and repeated admin.",
-              },
-              {
-                q: "What makes VelaBuilt different?",
-                a: "We can build both the website people see and the tools your team uses after someone gets in touch. The restaurant example shows how those steps can connect.",
-              },
-              {
-                q: "What does VelaBuilt not do?",
-                a: "We do not publish results we cannot prove, promise search rankings or suggest that software can fix every business problem.",
-              },
-            ].map((item) => (
-              <div key={item.q} className="panel p-7 lg:p-9">
-                <dt className="display-sm">{item.q}</dt>
-                <dd className="mt-4 max-w-[50ch] text-[0.98rem] leading-relaxed text-[color:var(--color-ivory-dim)]">
-                  {item.a}
-                </dd>
-              </div>
+      <Ground hour="night" from={1274} to={1300} label="What you won’t find here" id="not">
+        <div className={`wrap pad ${css.unless}`}>
+          <h2 className="t3">What you won’t find on this site</h2>
+          <ul className={css.nots}>
+            {NOT.map((n) => (
+              <li key={n} className="t1">
+                {n}
+              </li>
             ))}
-          </dl>
+          </ul>
         </div>
-      </section>
+      </Ground>
 
-      <section aria-labelledby="claims-heading" className="relative py-24 lg:py-28">
-        <div className="shell grid gap-14 lg:grid-cols-[1fr_1.2fr] lg:gap-24">
-          <Reveal>
-            <Label>Honesty</Label>
-            <h2 id="claims-heading" className="display-md mt-5 max-w-[16ch]">
-              What this site does not claim.
-            </h2>
-          </Reveal>
-
-          <Reveal delay={120}>
-            <ul className="border-t border-[color:var(--color-hairline)]">
-              {disclosures.map((line) => (
-                <li
-                  key={line}
-                  className="border-b border-[color:var(--color-hairline)] py-5 text-[1.02rem] leading-relaxed text-[color:var(--color-ivory-dim)]"
-                >
-                  {line}
-                </li>
-              ))}
-            </ul>
-
-            <p className="mt-8 max-w-[52ch] text-sm leading-relaxed text-[color:var(--color-muted)]">
-              A studio that will invent a testimonial will invent a timeline. We
-              would rather be the one that does neither.
+      <Ground hour="morning" from={500} to={560} label="About this website" id="this-site">
+        <div className={`wrap pad ${css.unless}`}>
+          <h2 className="t3">About this website</h2>
+          <div className={css.stack}>
+            <p className="t1">The letters aren’t a video.</p>
+            <p className="lede">
+              Your browser builds them from whatever name you type and lights them the way the sun would at that time of day. Scroll, and
+              every shadow on the page follows.
             </p>
-
-            <div className="mt-10">
-              <StartProjectLink variant="primary">Start a project</StartProjectLink>
-            </div>
-          </Reveal>
+            <p>
+              We wrote it for this site, without an off-the-shelf 3D kit, so it stays light enough for a phone. If your device can’t draw it,
+              or you’ve asked for less motion, you get a still version and all the same words. Nothing is stored in your browser.
+            </p>
+          </div>
         </div>
-      </section>
+      </Ground>
 
-      </div>
+      <Go text="Tell us about yours." />
 
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: graph([
-            breadcrumbSchema(crumbs),
+            breadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "About", path: "/about" },
+            ]),
             {
               "@type": "AboutPage",
               name: `About ${site.name}`,
               description: site.longDescription,
               url: `${site.url}/about`,
+              mainEntity: { "@id": ORGANIZATION_ID },
             },
           ]),
         }}

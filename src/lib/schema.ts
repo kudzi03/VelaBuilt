@@ -32,16 +32,11 @@ export function organizationSchema(): Json {
     ...(site.phone ? { telephone: site.phone.e164 } : {}),
     sameAs: [site.social.instagram],
     knowsAbout: [
-      "Web design",
-      "Interactive and WebGL experiences",
-      "Conversion optimization",
-      "AI agents",
-      "Voice agents",
-      "Business process automation",
-      "Customer relationship management systems",
-      "Internal dashboards",
-      "Technical SEO",
-      "Structured data",
+      "Website design for service businesses",
+      "Search engine optimization",
+      "AI phone and chat assistants",
+      "Customer follow-up",
+      "Customer relationship management",
     ],
   };
 }
@@ -87,10 +82,11 @@ export function serviceSchema(service: Service): Json {
     url: absoluteUrl(`/${service.slug}`),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: `${service.name} — capabilities`,
-      itemListElement: service.capabilities.map((capability) => ({
+      name: service.name,
+      itemListElement: service.does.map((point) => ({
         "@type": "OfferCatalog",
-        name: capability,
+        name: point.name,
+        description: point.body,
       })),
     },
   };

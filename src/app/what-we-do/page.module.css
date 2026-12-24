@@ -1,0 +1,16 @@
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 24px clamp(32px, 6vw, 110px);
+  align-items: end;
+  padding-top: calc(var(--head) + clamp(56px, 8vw, 120px));
+  padding-bottom: clamp(56px, 7vw, 110px);
+}
+.head h1 {
+  max-width: 9em;
+}
+@media (max-width: 760px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

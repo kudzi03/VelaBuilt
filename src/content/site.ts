@@ -37,14 +37,11 @@ export const site = {
 
   locale: "en_US",
 
-  /** One sentence. Used verbatim in schema, meta description and the About page. */
-  tagline: "A better website. Better follow-up.",
+  tagline: "You do the work. We’ll handle the website, the calls and the follow-up.",
   shortDescription:
-    "VelaBuilt builds websites that help people understand and contact your business, plus tools that help you reply, follow up and keep work organised.",
+    "VelaBuilt makes websites for service businesses, and adds the tools that answer calls, follow up on quotes and keep track of customers.",
   longDescription:
-    "VelaBuilt builds websites that show what your business does and make it easy to get in touch. We also build tools that answer common questions using your information, help your team follow up, and keep enquiries and work in one place. We fit those tools to the way your business already works.",
-
-  capabilities: ["Websites", "AI Assistants", "Follow-Up", "Business Tools"] as const,
+    "VelaBuilt makes websites for service businesses: roofers, clinics, trainers, workshops, restaurants and others who earn their living by doing good work. We also set up the tools around the website: an assistant that answers calls and messages with information you approve, follow-up that goes out on time and stops when someone replies, and one place to see every customer, quote and job.",
 
   social: {
     instagram: "https://www.instagram.com/velabuilt",
@@ -61,12 +58,10 @@ function assertContact(): void {
 }
 assertContact();
 
-/** Primary navigation. Order is deliberate: understand → see → trust → act. */
 export const primaryNav = [
-  { label: "What we do", href: "/#capabilities" },
-  { label: "Work", href: "/work" },
-  { label: "Approach", href: "/approach" },
-  { label: "Studio", href: "/about" },
+  { label: "Our work", href: "/work" },
+  { label: "What we do", href: "/what-we-do" },
+  { label: "About", href: "/about" },
 ] as const;
 
 export const footerNav = [
@@ -74,42 +69,34 @@ export const footerNav = [
     heading: "What we do",
     links: [
       { label: "Websites", href: "/website-conversion-systems" },
-      { label: "AI Assistants", href: "/ai-systems" },
-      { label: "Follow-Up", href: "/lead-follow-up-systems" },
-      { label: "Business Tools", href: "/business-systems" },
-      { label: "Get Found Online", href: "/website-engine-optimization" },
+      { label: "Getting found", href: "/website-engine-optimization" },
+      { label: "Answering calls and messages", href: "/ai-systems" },
+      { label: "Following up", href: "/lead-follow-up-systems" },
+      { label: "Keeping track", href: "/business-systems" },
     ],
   },
   {
-    heading: "Studio",
+    heading: "VelaBuilt",
     links: [
-      { label: "Approach", href: "/approach" },
+      { label: "Our work", href: "/work" },
       { label: "About", href: "/about" },
-      { label: "Work", href: "/work" },
-      { label: "See How It Works", href: "/system-lab" },
-      { label: "Hardest working SEO expert in Harare", href: "/hardest-working-seo-expert-in-harare" },
+      { label: "How we work", href: "/approach" },
+      { label: "SEO in Harare", href: "/hardest-working-seo-expert-in-harare" },
     ],
   },
   {
-    heading: "Contact",
+    heading: "Get in touch",
     links: [
       { label: "Start a project", href: "/start" },
       { label: site.email, href: `mailto:${site.email}` },
       ...(site.phone ? [{ label: site.phone.display, href: `tel:${site.phone.e164}` }] : []),
       { label: "Instagram", href: site.social.instagram },
-      { label: "Privacy", href: "/privacy" },
-      { label: "Cookies", href: "/cookies" },
     ],
   },
 ] as const;
 
-/**
- * What VelaBuilt does not claim. Stated plainly on the site and readable by
- * answer engines — the honesty is the positioning.
- */
+/** What VelaBuilt does not claim. Shown in the footer and in /llms.txt. */
 export const disclosures = [
-  "VelaBuilt does not publish client results it cannot evidence.",
-  "Work shown as CONCEPT is a study, not a delivered client project.",
-  "Work shown as WORKING EXAMPLE uses sample details, not real customer records.",
-  "No performance, revenue or ranking guarantees are made anywhere on this site.",
+  "Example businesses, calls and messages on this site are made up, and say so.",
+  "We don’t publish results we can’t prove, and we don’t promise rankings or sales.",
 ] as const;

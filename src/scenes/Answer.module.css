@@ -1,0 +1,213 @@
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 24px clamp(32px, 6vw, 110px);
+  align-items: end;
+  padding-top: clamp(84px, 9vw, 140px);
+}
+.help {
+  position: absolute;
+  left: var(--m);
+  bottom: 7%;
+}
+.job {
+  height: clamp(480px, 74svh, 760px);
+  overflow: clip;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.job[data-flat]:not([data-phase="alone"]) :global(.painted) {
+  fill: #e23a26;
+}
+.roofs {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.box {
+  position: absolute;
+  inset: 11% 0 22% var(--m);
+  width: calc(100% - var(--m) * 2 - 372px);
+  pointer-events: none;
+}
+
+/* ── the phone ────────────────────────────────────────────────────────── */
+
+.phone {
+  --z: 12px;
+  position: absolute;
+  right: var(--m);
+  top: 11%;
+  width: 312px;
+  min-height: 330px;
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 14px;
+  background: #0b1a22;
+  color: #f2f8fa;
+  --front: #03080b;
+  transition:
+    --z 0.35s cubic-bezier(0.3, 1.5, 0.5, 1),
+    transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.phone[data-phase="ringing"] {
+  --z: 34px;
+  transform: translateY(-14px);
+  background: #e23a26;
+  color: #fff;
+  --front: #8f1d10;
+  animation: ring 0.9s linear 3;
+}
+.phone[data-phase="covered"],
+.phone[data-phase="booked"] {
+  --z: 22px;
+  background: #f6f7f4;
+  color: #04141d;
+  --front: #7fa2b2;
+}
+@keyframes ring {
+  0%,
+  50%,
+  100% {
+    rotate: 0deg;
+  }
+  8%,
+  24%,
+  40% {
+    rotate: 1.6deg;
+  }
+  16%,
+  32% {
+    rotate: -1.6deg;
+  }
+}
+.idle {
+  margin: auto 0;
+  text-align: center;
+}
+.idle b {
+  display: block;
+  font-size: 2.7rem;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+}
+.who {
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+}
+.pick {
+  margin-top: auto;
+  display: grid;
+  gap: 16px;
+  padding-bottom: 6px;
+}
+.pick :global(.btn) {
+  --front: #00000066;
+  --shade: #00000040;
+  background: #fff;
+  color: #1a0603;
+}
+.pick :global(.btn[data-main]) {
+  background: #f7b52c;
+  color: #201204;
+}
+.talk {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  font-size: 0.98rem;
+  line-height: 1.38;
+}
+.talk li {
+  padding: 0.62em 0.8em;
+  border-radius: 4px;
+  background: #dbeaf1;
+  margin-right: 26px;
+  animation: say 0.25s ease-out;
+}
+.talk li[data-who="you"] {
+  margin: 0 0 0 26px;
+  background: #04141d;
+  color: #fff;
+}
+@keyframes say {
+  from {
+    transform: translateY(10px);
+  }
+}
+.slip {
+  padding: 0.8em 0.9em;
+  font-weight: 600;
+  background: #f7b52c;
+  border-radius: 4px;
+}
+
+.after {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px clamp(40px, 8vw, 150px);
+  align-items: start;
+  padding-block: clamp(20px, 2vw, 32px) clamp(90px, 11vw, 170px);
+}
+.link {
+  margin-top: 1em;
+}
+.script ol {
+  list-style: none;
+  padding: 0 0 1.4em;
+  display: grid;
+  gap: 0.7em;
+}
+
+@media (max-width: 900px) {
+  .box {
+    width: calc(100% - var(--m) * 2 - 330px);
+  }
+  .phone {
+    width: 290px;
+  }
+}
+@media (max-width: 760px) {
+  .head,
+  .after {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .job {
+    height: auto;
+    display: grid;
+    grid-template-rows: clamp(220px, 38svh, 330px) auto auto;
+    gap: 0 0;
+    padding: 34px var(--m) 56px;
+  }
+  .box {
+    position: relative;
+    inset: auto;
+    width: auto;
+    height: calc(100% - 56px);
+  }
+  .help {
+    position: relative;
+    inset: auto;
+    margin-bottom: 34px;
+  }
+  .phone {
+    position: relative;
+    inset: auto;
+    width: auto;
+    min-height: 236px;
+    padding: 20px;
+  }
+  .phone[data-phase="ringing"] {
+    transform: translateY(-6px);
+  }
+  .idle b {
+    font-size: 2.2rem;
+  }
+  .talk {
+    font-size: 0.94rem;
+  }
+}
