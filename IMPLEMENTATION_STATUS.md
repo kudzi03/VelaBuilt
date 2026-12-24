@@ -53,7 +53,10 @@ everything the pages send intercepted: all 17 earlier addresses still open
 (`/system-lab` moves to `/what-we-do`), search engines are not blocked, no console
 errors, and the form reaches its thank-you on phone and laptop.
 
-- **Still to confirm:** one real message from velabuilt.com reaching the sheet.
+- **The form is proven:** the owner sent a real message from velabuilt.com on
+  2026-12-24 and it reached the sheet.
+- **No email alerts yet:** `SMTP_PASS` is not set in Vercel, so new messages only
+  appear in the sheet.
 - **To go back:** promote deployment `dpl_H5MiR55hq2jJ8LUvKeFMKjbg15np` in Vercel.
 - **`ELEVENLABS_AGENT_ID`** is no longer read by anything. It can be removed from
   Vercel whenever convenient.
