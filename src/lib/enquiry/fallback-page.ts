@@ -60,35 +60,31 @@ export function renderFallbackPage({
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Start a project — ${escapeHtml(site.name)}</title>
+<title>Start a project | ${escapeHtml(site.name)}</title>
 <style>
   :root { color-scheme: light; }
-  body { margin: 0; background: #f4f1ec; color: #151412; font: 400 1rem/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 40rem; margin: 0 auto; padding: 4rem 1.5rem 5rem; }
-  .label { font: 500 0.75rem/1.4 ui-monospace, "SFMono-Regular", Menlo, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #5a564f; }
-  h1 { font: 400 clamp(1.8rem, 5vw, 2.5rem)/1.1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.02em; margin: 1.25rem 0 1.5rem; }
-  p, ul { color: #34322e; }
+  body { margin: 0; background: #f7b52c; color: #1f1206; font: 400 1.125rem/1.5 "Arial Narrow", Arial, system-ui, sans-serif; }
+  main { max-width: 38rem; margin: 0 auto; padding: 4rem 1.5rem 5rem; }
+  h1 { font-size: clamp(2.2rem, 7vw, 3.6rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em; margin: 0 0 1.25rem; }
+  h2 { font-size: 1.25rem; margin: 3rem 0 0; }
   ul { padding-left: 1.2rem; }
-  .btn { display: inline-block; margin: 1.5rem 0 0; padding: 0.95rem 1.4rem; background: #151412; color: #f7f5f1; border-radius: 12px; font: 500 0.78rem/1 ui-monospace, monospace; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; }
-  .btn:focus-visible, a:focus-visible { outline: 2px solid #151412; outline-offset: 3px; }
-  pre { margin: 1rem 0 0; padding: 1.1rem; white-space: pre-wrap; word-break: break-word; background: #fff; border: 1px solid rgb(22 21 19 / 0.14); border-radius: 12px; color: #151412; font: 0.9rem/1.6 ui-monospace, monospace; }
-  a { color: #151412; }
-  hr { border: 0; border-top: 1px solid rgb(22 21 19 / 0.13); margin: 2.5rem 0; }
+  .btn { display: inline-block; margin: 1.25rem 0 0; padding: 0.95rem 1.5rem; background: #1f1206; color: #f7b52c; border-radius: 3px; font-weight: 700; text-decoration: none; }
+  a:focus-visible { outline: 3px solid #1f1206; outline-offset: 3px; }
+  pre { margin: 1rem 0 2.5rem; padding: 1.1rem; white-space: pre-wrap; word-break: break-word; background: #fff7e6; border-radius: 3px; font: inherit; }
+  a { color: inherit; }
 </style>
 </head>
 <body>
 <main>
-  <p class="label">Start a project</p>
-  <h1>That did not send.</h1>
+  <h1>That didn’t send.</h1>
   <p role="alert">${escapeHtml(message)}</p>
   ${hints.length > 0 ? `<ul>${hints.map((hint) => `<li>${escapeHtml(hint)}</li>`).join("")}</ul>` : ""}
   <a class="btn" href="${escapeHtml(mailto)}">Email it to ${escapeHtml(site.email)}</a>
   ${
     text
-      ? `<hr><p class="label">Your inquiry</p><pre>${escapeHtml(text)}</pre>`
+      ? `<h2>What you wrote</h2><pre>${escapeHtml(text)}</pre>`
       : ""
   }
-  <hr>
   <p>Go back to change your answers and try again, or <a href="/start">start the form again</a>.</p>
 </main>
 </body>

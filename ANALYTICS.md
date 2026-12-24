@@ -1,14 +1,14 @@
 # Analytics
 
 Google Analytics 4 — property `velabuilt.com`, web stream "VelaBuilt website",
-Measurement ID `G-YYQMTMZ6YB` (account owner: pagiwakudzayi@gmail.com).
+Measurement ID `G-YYQMTMZ6YB`.
 
 ## How it works (first-party, cookie-free)
 
 Browser → `POST /api/track` (same origin, `sendBeacon`) → server validates
 against the allowlist in `src/lib/analytics.ts` → GA4 Measurement Protocol.
 
-- No Google script in the browser. CSP stays `connect-src 'self'` (+ voice).
+- No Google script in the browser. CSP stays `connect-src 'self'`.
 - No cookies, no local/session storage. Visit id is random, in-memory per tab;
   returning visitors count as new users.
 - Server adds country/region from Vercel edge headers and a device category
@@ -44,11 +44,9 @@ Unset in dev/preview → nothing is sent.
 | `phone_click` | `tel:` link (none on site yet) | `link_location` | Yes |
 | `whatsapp_click` | wa.me / whatsapp link (none yet) | `link_location` | Yes |
 | `book_call_click` | Calendly/Cal.com/Google booking link (none yet) | `link_location` | Yes |
-| `vela_talk_click` | a Talk to Vela control pressed | `page_path` | |
-| `vela_conversation_start` | Vela connected | `mode`, `page_path` | Yes |
-| `demo_interaction` | click inside any `[data-demo]` region (System Lab) | `demo` | |
+| `demo_interaction` | click inside any `[data-demo]` region (the home page scenes, the film, Ember & Grain) | `demo` | |
 
-Page views and clicks are captured in `src/components/chrome/Analytics.tsx`; mark new demo regions with
+Page views and clicks are captured in `src/components/site/Analytics.tsx`; mark new demo regions with
 `data-demo="name"` and they report automatically.
 
 Plus `page_view` on every navigation (incl. client-side), `session_start` on

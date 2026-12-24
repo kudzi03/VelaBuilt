@@ -15,8 +15,7 @@ Every page answers, in plain HTML, without needing the animation:
 6. What does VelaBuilt not claim?
 
 If a page cannot answer those with the canvas removed, it is not finished.
-`scripts/qa.mjs` checks this on every change (no-JavaScript and
-reduced-motion runs).
+`scripts/qa.mjs behaviour` checks the home page and the form without scripts.
 
 ## What is implemented
 
@@ -35,9 +34,10 @@ rather than several near-duplicates.
 | `WebSite` | Every page | Publisher points at the Organization |
 | `WebPage` | Home + each service page | `about` the Organization, `isPartOf` the WebSite |
 | `Service` | Home + each service page | Description matches the visible summary |
-| `BreadcrumbList` | Every page below root | Matches the visible breadcrumbs exactly |
+| `BreadcrumbList` | Every page below root | |
 | `FAQPage` | Home + service pages | **Only** for FAQs rendered visibly on that page |
-| `CollectionPage` | `/work` | Carries the three category definitions |
+| `ItemList` | `/work` | The two client projects only |
+| `CreativeWork` | Each case study | Creator is the Organization |
 | `AboutPage` | `/about` | |
 
 **Deliberately absent**: `AggregateRating`, `Review`, awards, counts, and any
@@ -52,13 +52,12 @@ offer rests on being readable by answer engines, and blocking them would be
 incoherent.
 
 **Answer-first content** — the first sentence of every FAQ answer stands alone
-as the answer. `/about` carries a "short version" block written as the questions
-an assistant will actually be asked. Service pages state the audience, the
-problems, the process and the boundary as separate, labelled sections.
+as the answer. Service pages state who it is for, what happens, what it does and
+when not to buy it as separate, labelled sections.
 
-**Internal linking** — every service page links to its related services; the
-homepage indexes all four capability areas; `/work` links into the System Lab demonstrations; the footer
-carries the full solution set on every page.
+**Internal linking** — `/what-we-do` links all five services, each home page
+scene links to its service, `/work` links to the case studies, and the footer
+carries every service on every page.
 
 **`/llms.txt`** — a machine-readable convenience file only, generated at build
 time from `src/content/` (`src/app/llms.txt/route.ts`), so it cannot drift from
@@ -66,22 +65,15 @@ the pages. It is not a substitute for semantic HTML and duplicates nothing that
 is not already in the markup. It also states, in plain language, what
 VelaBuilt does not claim.
 
-**The voice guide** — Vela answers from a knowledge base written from the same
-content files and is tested against inventing clients, prices and results
-(WORLD.md). It never becomes a source of claims the pages do not make.
-
 ## Performance as a ranking input
 
 - Every page except the enquiry endpoint is statically generated.
-- The LCP element is server-rendered text. The first screen's entrance is a
-  CSS-only focus pull that never touches opacity, so it paints before
-  hydration. WebGL loads at idle, after hydration, in several short tasks.
+- The first paint is server-rendered text and an SVG of the name. WebGL starts
+  afterwards and draws over the same place.
 - Fonts are self-hosted by `next/font` at build time — no runtime request to a
   font CDN, no swap-in shift.
-- No images are loaded on the critical path on the home page. The object's
-  first frame is a server-rendered SVG.
-- Layout shift is structurally avoided: the canvas replaces only the still
-  *behind* the content, so no text moves. CLS measures 0.
+- No photographs are loaded on the critical path of the home page.
+- The canvas replaces only the drawing behind it, so no text moves.
 
 ## Entity consistency
 

@@ -3,133 +3,302 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { site } from "@/content/site";
-import { RestaurantArrival } from "./RestaurantArrival";
-import styles from "./RestaurantDemo.module.css";
+import css from "./RestaurantDemo.module.css";
 
-const menus = {
-  "To begin": [
-    { name: "Bread, still warm", detail: "Cultured butter · smoked sea salt", price: "65", plant: true },
-    { name: "Carrots from the fire", detail: "Whipped tahini · garden herbs · toasted seeds", price: "95", plant: true },
-    { name: "Burrata & late tomatoes", detail: "Basil oil · sourdough · cracked pepper", price: "125", plant: true },
-  ],
-  "From the hearth": [
-    { name: "Wood-fired linefish", detail: "Lemon butter · charred greens · new potatoes", price: "245", plant: false },
-    { name: "Slow Sunday short rib", detail: "Silky potato · red wine jus · pearl onions", price: "285", plant: false },
-    { name: "The autumn garden", detail: "Roasted squash · wild mushrooms · herb grains", price: "185", plant: true },
-  ],
-  "Something sweet": [
-    { name: "Dark chocolate crémeux", detail: "Olive oil · sea salt · cocoa crumb", price: "95", plant: true },
-    { name: "A pear, slowly roasted", detail: "Vanilla cream · honey · toasted almonds", price: "85", plant: true },
-    { name: "One more espresso", detail: "Double espresso · a little almond biscuit", price: "40", plant: true },
-  ],
-};
-type Menu = keyof typeof menus;
-type Booking = { date: string; time: string; guests: string; occasion: string };
-const stages = ["Enquiry received", "Instant response", "Guest record", "Booking & reminder", "The follow-up"];
-function localDate(offset = 0) {
-  const d = new Date(); d.setDate(d.getDate() + offset);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/*
+ * A restaurant that doesn't exist, with its own colours: the dusk in its
+ * windows, the fire, the walnut of the tables. Nothing here is stored or sent.
+ */
+
+const MENU = [
+  {
+    course: "To start",
+    dishes: [
+      { name: "Bread, still warm", with: "Cultured butter, smoked salt", price: 65, veg: true },
+      { name: "Carrots from the fire", with: "Whipped tahini, herbs, toasted seeds", price: 95, veg: true },
+      { name: "Burrata and late tomatoes", with: "Basil oil, sourdough, pepper", price: 125, veg: true },
+    ],
+  },
+  {
+    course: "From the fire",
+    dishes: [
+      { name: "Linefish", with: "Lemon butter, charred greens, new potatoes", price: 245, veg: false },
+      { name: "Short rib, cooked since Sunday", with: "Potato purée, red wine, pearl onions", price: 285, veg: false },
+      { name: "Squash and wild mushrooms", with: "Grains, sage, brown butter", price: 185, veg: true },
+    ],
+  },
+  {
+    course: "To finish",
+    dishes: [
+      { name: "Dark chocolate", with: "Olive oil, sea salt, cocoa crumb", price: 95, veg: true },
+      { name: "A pear, roasted slowly", with: "Vanilla cream, honey, almonds", price: 85, veg: true },
+      { name: "Coffee", with: "And a small almond biscuit", price: 40, veg: true },
+    ],
+  },
+];
+
+const GUESTS = ["two", "three", "four", "six"];
+const DAYS = ["Wednesday", "Thursday", "Friday", "Saturday"];
+const TIMES = ["18:00", "19:00", "20:00"];
+
+/** Everyone else on the invented evening. */
+const BOOK = [
+  { time: "18:00", who: "Naledi", table: "table for four" },
+  { time: "18:30", who: "Peter", table: "table for two, by the window" },
+  { time: "19:30", who: "The Osmans", table: "table for six, a birthday" },
+  { time: "20:15", who: "Grace", table: "table for three" },
+];
+
+interface Booking {
+  guests: string;
+  day: string;
+  time: string;
+}
+
+/** What each side sees, and the press that moves the story on. */
+const STAGES = [
+  {
+    when: "Straight away",
+    text: (b: Booking) => `Thanks! We’ve got your request for ${b.guests} on ${b.day} at ${b.time}. We’ll check the tables and come right back to you.`,
+    status: "New. Say yes?",
+    next: "Say yes, as the restaurant",
+  },
+  {
+    when: "Once they say yes",
+    text: (b: Booking) => `You’re in. A table for ${b.guests}, ${b.day}, ${b.time}. Anything we should know? Allergies, a high chair, a birthday?`,
+    status: "Confirmed",
+    next: "Skip to the day before",
+  },
+  {
+    when: "The day before",
+    text: (b: Booking) => `See you tomorrow at ${b.time}. Need to change something? Reply here and a person will read it.`,
+    status: "Reminded",
+    next: "Skip to the morning after",
+  },
+  {
+    when: "The morning after",
+    text: () => "Thanks for coming last night. If you enjoyed it, a short review helps other people find us.",
+    status: "Been once, thanked",
+    next: "",
+  },
+];
+
+function Arrival() {
+  const video = useRef<HTMLVideoElement>(null);
+  const scene = useRef<HTMLElement>(null);
+  const [shot, setShot] = useState<"still" | "opening" | "walking" | "paused" | "seated" | "failed">("still");
+
+  const walk = () => {
+    const el = video.current;
+    if (!el) return;
+    if (shot === "walking") return el.pause();
+    // The footage is only fetched once somebody asks to come in.
+    if (shot === "still" || shot === "failed") {
+      el.src = "/demo/ember/walkthrough.mp4";
+      setShot("opening");
+    }
+    if (shot === "seated") el.currentTime = 0;
+    el.play().catch(() => setShot("failed"));
+  };
+
+  useEffect(() => {
+    const el = video.current;
+    const section = scene.current;
+    if (!el || !section) return;
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) el.pause();
+    });
+    seen.observe(section);
+    return () => seen.disconnect();
+  }, []);
+
+  const moving = shot === "walking" || shot === "paused" || shot === "seated";
+  return (
+    <section ref={scene} className={css.arrival} data-hour="night" data-from="1140" data-label="Ember & Grain" data-shot={shot} aria-labelledby="ember">
+      <div className={css.room}>
+        <Image src="/demo/ember/interior.webp" alt="The dining room at dusk: linen tables, low lamps and an open fire." fill sizes="(max-width: 760px) 1100px, 100vw" priority />
+        <video
+          ref={video}
+          muted
+          playsInline
+          preload="none"
+          aria-hidden="true"
+          data-on={moving || undefined}
+          onPlaying={() => setShot("walking")}
+          onPause={(e) => setShot(e.currentTarget.ended ? "seated" : "paused")}
+          onEnded={() => setShot("seated")}
+          onError={() => setShot("failed")}
+        />
+      </div>
+      <p className={css.made}>This restaurant doesn’t exist. We made it up to show what we’d do with one.</p>
+      <div className={css.name}>
+        <h1 id="ember">Ember &amp; Grain</h1>
+        <div className={css.door}>
+          <p>{shot === "seated" ? "Your table’s by the fire." : "Dinner, cooked over fire."}</p>
+          <button type="button" className={css.press} onClick={walk}>
+            {{ still: "Walk in", opening: "Opening the door", walking: "Pause", paused: "Keep walking", seated: "Walk in again", failed: "Try the door again" }[shot]}
+          </button>
+          <a href="#menu">See the menu</a>
+          <a href="#book">Book a table</a>
+        </div>
+        <p role="status" className={css.failed}>
+          {shot === "failed" && "The film didn’t load. The menu and the tables are still here."}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function Menu() {
+  const [veg, setVeg] = useState(false);
+  return (
+    <section id="menu" className={css.menu} data-hour="night" data-from="1160" data-label="The menu" aria-labelledby="menu-title">
+      <div className={css.menuHead}>
+        <h2 id="menu-title">Tonight</h2>
+        <label className={css.veg}>
+          <input type="checkbox" checked={veg} onChange={(e) => setVeg(e.target.checked)} />
+          <span>Only vegetarian</span>
+        </label>
+      </div>
+      <div className={css.courses} data-veg={veg || undefined}>
+        {MENU.map((c) => (
+          <section key={c.course}>
+            <h3>{c.course}</h3>
+            <ul className={css.dishes}>
+              {c.dishes.map((d) => (
+                <li key={d.name} data-meat={!d.veg || undefined} aria-hidden={(veg && !d.veg) || undefined}>
+                  <h4>{d.name}</h4>
+                  <span className={css.price}>R{d.price}</span>
+                  <p>{d.with}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <div className={css.plate}>
+        <Image src="/demo/ember/table.webp" alt="Fire-roasted carrots on whipped tahini, with bread beside them on a walnut table." fill sizes="100vw" />
+      </div>
+    </section>
+  );
+}
+
+function Pick({ label, name, options, first }: { label: string; name: keyof Booking; options: string[]; first: string }) {
+  return (
+    <select name={name} aria-label={label} defaultValue={first} className={css.pick}>
+      {options.map((o) => (
+        <option key={o}>{o}</option>
+      ))}
+    </select>
+  );
+}
+
+function Book() {
+  const [booking, setBooking] = useState<Booking | null>(null);
+  const [stage, setStage] = useState(0);
+  const after = useRef<HTMLHeadingElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const now = STAGES[stage]!;
+
+  const ask = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setBooking({ guests: String(f.get("guests")), day: String(f.get("day")), time: String(f.get("time")) });
+    setStage(0);
+    requestAnimationFrame(() => after.current?.focus());
+  };
+
+  const again = () => {
+    setBooking(null);
+    form.current?.querySelector("select")?.focus();
+  };
+
+  const rows = booking && [...BOOK, { time: booking.time, who: "You", table: `table for ${booking.guests}` }].sort((a, b) => a.time.localeCompare(b.time));
+
+  return (
+    <section id="book" className={css.book} data-hour="sunset" data-from="1200" data-label="Book a table" aria-labelledby="book-title">
+      <h2 id="book-title" className="sr">
+        Book a table
+      </h2>
+      <form ref={form} onSubmit={ask} className={css.ask}>
+        <p>
+          A table for <Pick label="How many people" name="guests" options={GUESTS} first="two" /> on{" "}
+          <Pick label="Which day" name="day" options={DAYS} first="Friday" /> at <Pick label="What time" name="time" options={TIMES} first="19:00" />
+        </p>
+        <button type="submit" className={css.press}>
+          {booking ? "Ask again" : "Ask for the table"}
+        </button>
+        <noscript>
+          <p className={css.quiet}>Trying the booking needs JavaScript. The rest of this page works without it.</p>
+        </noscript>
+      </form>
+
+      {booking && rows && (
+        <div className={css.after}>
+          <h3 ref={after} tabIndex={-1}>
+            Now watch both sides of it.
+          </h3>
+          <div className={css.sides}>
+            <section aria-labelledby="side-you">
+              <h4 id="side-you">Your phone</h4>
+              <ol className={css.thread} aria-live="polite">
+                {STAGES.slice(0, stage + 1).map((s) => (
+                  <li key={s.when}>
+                    <span>{s.when}</span>
+                    <p>{s.text(booking)}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+            <section aria-labelledby="side-them">
+              <h4 id="side-them">The restaurant’s book, {booking.day}</h4>
+              <ul className={css.rows}>
+                {rows.map((r) => (
+                  <li key={r.who} data-you={r.who === "You" || undefined}>
+                    <b>{r.time}</b>
+                    <span>
+                      {r.who}, {r.table}
+                    </span>
+                    {r.who === "You" && <em>{now.status}</em>}
+                  </li>
+                ))}
+              </ul>
+              {!now.next && <p className={css.end}>That’s all of it. Nobody had to remember a thing, and a person still said yes.</p>}
+              <button type="button" className={css.press} onClick={() => (now.next ? setStage(stage + 1) : again())}>
+                {now.next || "Try another night"}
+              </button>
+            </section>
+          </div>
+          <p className={css.quiet}>Pretend messages, pretend names. Nothing you do here is saved or sent.</p>
+        </div>
+      )}
+    </section>
+  );
 }
 
 export function RestaurantDemo() {
-  const [category, setCategory] = useState<Menu>("To begin");
-  const [vegetarian, setVegetarian] = useState(false);
-  const [booking, setBooking] = useState<Booking | null>(null);
-  const [step, setStep] = useState(0);
-  const [earliest, setEarliest] = useState("");
-  const [error, setError] = useState("");
-  const [open, setOpen] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const form = useRef<HTMLFormElement>(null);
-  const opener = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    return () => { document.documentElement.style.overflow = previous; };
-  }, [open]);
-
-  function reserve() {
-    opener.current = document.activeElement as HTMLElement;
-    setEarliest(localDate()); setError("");
-    setBooking(null); setStep(0); form.current?.reset();
-    dialog.current?.showModal(); setOpen(true);
-  }
-  function close() { dialog.current?.close(); }
-  function advance() {
-    const next = Math.min(step + 1, stages.length - 1);
-    setStep(next);
-    if (next === stages.length - 1) {
-      requestAnimationFrame(() => document.getElementById("demo-build-link")?.focus());
-    }
-  }
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const date = String(data.get("date"));
-    if (date < localDate()) { setError("Choose today or a later date for this demonstration."); return; }
-    setError("");
-    setBooking({ date, time: String(data.get("time")), guests: String(data.get("guests")), occasion: String(data.get("occasion")) });
-    setStep(0);
-    // Keep focus in the new confirmation when the form disappears.
-    requestAnimationFrame(() => document.getElementById("demo-confirmation")?.focus());
-  }
-  const dateLabel = booking ? new Date(`${booking.date}T12:00:00`).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" }) : "";
-  const details = booking ? [
-    `Alex Morgan’s request for ${booking.guests} guests on ${dateLabel} at ${booking.time} is captured from the website.`,
-    `“Hello Alex. We have your request for ${booking.guests} guests. Our team will check the table and confirm shortly.” A sample acknowledgement, shown here only.`,
-    `Alex Morgan · alex@example.com · ${booking.guests} guests · ${booking.occasion}. A sample customer record keeps the request and its next step together.`,
-    `After the restaurant accepts, the sample booking is confirmed for ${dateLabel} at ${booking.time}. A reminder would be scheduled before the visit.`,
-    "The day after the visit, a short thank-you and review request would complete the journey. If the guest replies, a person takes over.",
-  ] : [];
-
-  return <div className={styles.demo} data-demo="ember-and-grain">
-    <div className={styles.studioBar}><Link href="/#work">← Back to VelaBuilt</Link><span>Fictional restaurant · Interactive concept</span><Link href="/start">Build something like this ↗</Link></div>
-    <RestaurantArrival reserve={reserve} bookingOpen={open} />
-
-    <section id="story" className={styles.story} aria-labelledby="story-title">
-      <div className={styles.storyHead}><p className={styles.eyebrow}>01 / Around our table</p><p>Unhurried by nature.<br />Generous by design.</p></div>
-      <h2 id="story-title">Some things<br />are better <em>slow.</em></h2>
-      <div className={styles.storyBody}><span className={styles.star} aria-hidden="true">✳</span><p>A glowing hearth. Something good in your glass. A table that feels like it was waiting for you. At Ember & Grain, the seasons set the menu and the evening finds its own pace.</p><a href="#menu" className={styles.textLink}>See what is cooking <span aria-hidden="true">↗</span></a></div>
-    </section>
-
-    <section id="menu" className={styles.menuSection} aria-labelledby="menu-title">
-      <div className={styles.foodImage}><Image src="/demo/ember/table.webp" alt="Fire-roasted carrots with whipped tahini and herbs, beside sourdough on a walnut table; original concept imagery" fill sizes="(max-width: 800px) 100vw, 48vw" /><span>From the fire, to your table.</span></div>
-      <div className={styles.menuContent}><p className={styles.eyebrow}>02 / The seasonal menu</p><h2 id="menu-title">Simple things.<br /><em>Done beautifully.</em></h2>
-        <div className={styles.categories} aria-label="Menu courses">{(Object.keys(menus) as Menu[]).map(item => <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div>
-        <label className={styles.filter}><input type="checkbox" checked={vegetarian} onChange={e => setVegetarian(e.target.checked)} /> Vegetarian dishes only</label>
-        <div className={styles.dishes} aria-live="polite" aria-atomic="true" key={`${category}-${vegetarian}`}>
-          {menus[category].filter(d => !vegetarian || d.plant).map(d => <article key={d.name}><div><h3>{d.name}</h3><p>{d.detail}</p></div><span>R{d.price}</span></article>)}
+  return (
+    <div className={css.demo} data-demo="ember-and-grain">
+      <Arrival />
+      <Menu />
+      <Book />
+      <section className={css.real} data-hour="night" data-from="1290" data-label="For a real restaurant" aria-labelledby="real-title">
+        <h2 id="real-title">Yours would have real food in it.</h2>
+        <div>
+          <p>
+            Your photos, your menu, your tables. Bookings land in one place, somebody at the restaurant says yes, and the reminders go out on
+            their own. It works the same way for a salon, a workshop or a clinic.
+          </p>
+          <p className={css.go}>
+            <Link href="/start?focus=website" className={css.press}>
+              Talk about yours
+            </Link>
+            <Link href="/work">Back to our work</Link>
+          </p>
+          <p className={css.quiet}>The pictures and the short film were made with AI, for this example.</p>
         </div>
-        <p className={styles.menuNote}>Illustrative menu & prices in ZAR. This is a fictional restaurant.</p>
-        <button className={styles.darkButton} onClick={reserve}>Make an evening of it <span aria-hidden="true">↗</span></button>
-      </div>
-    </section>
-
-    <section className={styles.reservation} aria-labelledby="table-title"><p className={styles.eyebrow}>03 / Stay a little longer</p><h2 id="table-title">Your evening.<br /><em>Your table.</em></h2><p>Two people catching up. Six celebrating something.<br />There is always a good reason to gather.</p><button onClick={reserve} className={styles.lightButton}>Try a reservation <span aria-hidden="true">↗</span></button><small>A local simulation. No real booking or message is sent.</small></section>
-
-    <section className={styles.buildNote} aria-labelledby="build-title"><div><p className={styles.eyebrow}>The experience, and what happens next.</p><h2 id="build-title">A website opens the door.<br />A system takes it from there.</h2></div><div><p>This fictional concept connects the first impression to a useful next step: a request, a reply, a guest record and a follow-up. Try the reservation to see the whole journey with sample data.</p><Link href="/start" className={styles.textLink}>Let’s build yours <span aria-hidden="true">↗</span></Link></div></section>
-    <footer className={styles.footer}><Link href="/">Designed & engineered by VelaBuilt</Link><p>Ember & Grain is a fictional concept. Original AI-generated imagery.</p><a href={`mailto:${site.email}`}>Contact the studio ↗</a></footer>
-
-    <dialog ref={dialog} className={styles.dialog} aria-labelledby="reservation-title" onClose={() => { setOpen(false); opener.current?.focus(); }} onClick={e => { if (e.target === e.currentTarget) close(); }}>
-      <div className={styles.dialogInner}><div className={styles.dialogTop}><p className={styles.eyebrow}>Ember & Grain / Demo reservation</p><button onClick={close} aria-label="Close reservation" className={styles.close}>×</button></div>
-        <h2 id="reservation-title">{booking ? "An evening, connected." : "Let’s find your table."}</h2>
-        <p className={styles.disclosure}>Example only. No real booking, email or customer record is created. Nothing entered here is saved or sent.</p>
-        {!booking ? <form ref={form} onSubmit={submit} className={styles.form}>
-          <p className={styles.sampleGuest}>Your sample guest: <strong>Alex Morgan</strong> · alex@example.com</p>
-          <div className={styles.formGrid}><label>Date<input type="date" name="date" min={earliest} defaultValue={earliest} required /></label><label>Time<select name="time" defaultValue="19:00"><option>18:00</option><option>19:00</option><option>20:00</option></select></label><label>Guests<select name="guests" defaultValue="2"><option value="2">2 guests</option><option value="4">4 guests</option><option value="6">6 guests</option></select></label><label>The occasion<select name="occasion" defaultValue="An evening out"><option>An evening out</option><option>A celebration</option><option>A catch-up</option></select></label></div>
-          {error && <p role="alert">{error}</p>}
-          <button className={styles.darkButton} type="submit">Send a demo request <span aria-hidden="true">↗</span></button>
-        </form> : <div id="demo-confirmation" tabIndex={-1} className={styles.confirmation}>
-          <p className={styles.receipt}>✓ Demo request received <span>{booking.guests} guests · {dateLabel} · {booking.time}</span></p>
-          <p className={styles.journeyLabel}>Behind the experience · Step {step + 1} of 5</p>
-          <ol className={styles.steps} aria-label="Simulated customer journey">{stages.map((label, i) => <li key={label} data-active={i === step} data-complete={i < step}><span>{i < step ? "✓" : String(i + 1).padStart(2, "0")}</span>{label}</li>)}</ol>
-          <div className={styles.stepDetail} aria-live="polite" aria-atomic="true"><h3>{stages[step]}</h3><p>{details[step]}</p><small>{step === 3 ? "Human approval before a booking is confirmed." : "Illustrative behaviour · no external service is connected."}</small></div>
-          <div className={styles.journeyActions}>{step < stages.length - 1 ? <button className={styles.darkButton} onClick={advance}>Show {stages[step + 1]?.toLowerCase()} <span aria-hidden="true">→</span></button> : <Link id="demo-build-link" href="/start" onClick={close} className={styles.darkButton}>Build a journey like this ↗</Link>}<button className={styles.textLink} onClick={() => { setBooking(null); setStep(0); }}>Try another request</button></div>
-        </div>}
-      </div>
-    </dialog>
-  </div>;
+      </section>
+    </div>
+  );
 }
+

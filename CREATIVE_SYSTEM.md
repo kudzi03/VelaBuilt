@@ -1,94 +1,60 @@
-# Creative System
-
-The rules that keep VelaBuilt.com, and anything made after it, looking like one
-place.
+# Creative system
 
 ## The idea
 
-A warm, bright studio space with one dark object in it. The object is
-VelaBuilt: an engineered structure of graphite members around an amber core.
-It never leaves. As the visitor moves through the site it rebuilds itself
-into what each part of the business is about: interface planes for digital
-experiences, an aperture for AI, a circuit for automation, a lattice for
-business systems, a frame for the work.
+**Your name here.** Every visitor cares about one name more than ours. They type
+it, it is built in front of them the size of a town, and the page walks it
+through a working day. Each thing we sell happens *to that name*: people walk to
+it, read it, ring it, chase it, tidy it up, close it for the night.
 
-When the visitor talks to it, it is Vela. It contracts to listen, flows
-inward while thinking, brightens and pushes outward while speaking, and
-moves the site when it acts.
+VelaBuilt appears once, as the last name on the page.
 
-> One structure, one space, one voice. A page is not a new scene; it is the
-> same structure standing somewhere else.
+## The light
 
-## The test every moving thing must pass
+- The page runs from sunrise to midnight. Each section owns a time, and the time
+  decides its colour and where every shadow falls (`src/day/light.ts`).
+- Shadows fall toward the reader, to the right in the morning and to the left in
+  the evening. The letters, the buttons and the pictures share one sun.
+- Colours are flat. No gradients, glass, blur, glow by day, or texture. After
+  dark the letters are lit from behind, because signs are.
+- Every hour's colours were chosen together and are tested for contrast
+  (`tests/blocks.test.ts`).
 
-Each moment must serve one of: **orientation, understanding, proof, desire,
-action.** If it serves none, it is removed.
+## One rule for the interface
 
-## Palette
+- If you can press it, it **stands up** (`.slab`, height `--z`, real shadow).
+- If you type into it, it is **sunk** (`.well`).
+- If it is flat, it is information.
 
-Light ground, dark object, one warm accent. Token names are inherited from
-the earlier dark theme, which is why `ivory` is now the text colour.
+Pressing something pushes it down. Nothing else on the page moves to say hello:
+no fade-ups, no parallax, no cursor tricks, no scroll capture.
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--color-void` | `#f4f1ec` | The page ground |
-| `--color-paper` | `#f7f5f1` | Sheets: solid reading grounds that travel over the object |
-| `--color-graphite-raised` | `#faf8f5` | Cards, raised surfaces |
-| `--color-ivory` | `#151412` | Headings, primary text |
-| `--color-ivory-dim` | `#34322e` | Body copy |
-| `--color-muted` | `#5a564f` | Secondary copy, labels |
-| `--color-champagne` | `#7a4f15` | The accent on text: bronze, AA on every ground |
-| `--color-amber` | `#e3892a` | The object's core, lit markers, the voice dot. Never text |
+## Letters
 
-Amber is light, never fill. If a composition looks orange rather than
-graphite-on-paper, there is too much of it.
+The big letters are not a font. They are an alphabet drawn for this site
+(`src/blocks/alphabet.ts`) where each letter is a function of its own width, so
+any name fills its line and the strokes stay the same weight.
 
-**Never**: neon, purple AI gradients, cyberpunk, robots, brains, glowing
-circuit-board clip art, generic SaaS illustration, crypto aesthetics.
+Everything else is Archivo: 600 for headings, 400 to read, never under 14px.
+Sentence case. No small capitals, no numbered labels, no dots or arrows as
+decoration.
 
-## Type
+## People
 
-- **Archivo**, variable, weights 300–600, width 100–125%. Display and body.
-  Display sizes run slightly expanded and tight; body stays at normal width.
-- **Geist Mono**, weights 400–500. Labels, counters, the instrument text.
-  Uppercase, tracked, never below 12px.
+You see people from above, so you know them by their shadows: a ladder, a bag, a
+child, a dog, an umbrella. They only appear where a person would be.
 
-## Motion
+## Words
 
-Slow, motivated, weighted.
+- Say what happens, to whom, in words a customer would use on the phone.
+- Labels are literal: "Our work", "Start a project". The idea never becomes a label.
+- Never invent a review, a number, a client or a promise about Google.
+- An invented business always says so, next to it.
+- US spelling, curly apostrophes, no dashes as commas.
+- The site speaks as "we". It does not name or picture anyone who works here.
 
-- Easing: `--ease-cinematic` `cubic-bezier(0.16, 1, 0.3, 1)`.
-- Entrances: one shared `.reveal` (opacity, a short rise, a light blur).
-- The object morphs with a building wave: members dissolve, nodes travel on
-  staggered paths, new members form behind them. Energy pulses hop along
-  edges between nodes.
-- Nothing is on a timer except the object's own slow drift. Stop scrolling
-  and the page settles.
+## Things that belong to somebody else
 
-Under `prefers-reduced-motion`, reveals are instant and the object draws a
-frame only when its state changes.
-
-**Never**: bouncy easing, spin transitions, glitches, scroll-jacking,
-parallax for its own sake.
-
-## Copy
-
-Short, precise, confident, restrained. Problems before terminology. A buyer
-should not need to know what a webhook is to understand what we build.
-
-**Never**: "revolutionise", "unlock", "game-changing", "cutting-edge",
-"leverage the power of AI", fake urgency, empty luxury language.
-
-**Never fabricate proof.** No invented testimonials, client logos, revenue
-figures, results, case studies, rankings, prices, timelines, or dashboards
-presented as real data. Delivered work is labelled `CLIENT WORK` and appears
-only once it exists. Demonstrations are labelled `SYSTEM DEMO`. Vela is held
-to the same rule: see WORLD.md.
-
-## Assets that would materially improve quality
-
-1. **The monogram as vector artwork**, rather than redrawn by hand.
-2. **More published work.** Cardio Life is the only case study. Each new one
-   becomes a `show_project` value and a `frame` chapter.
-3. **A rendered OG card of the object**, if a stronger social image is wanted
-   than the generated one.
+Client work keeps the client's look, inside our frame. Ember & Grain is a
+restaurant we made up, so it has its own colours (the dusk in its windows, the
+fire, the walnut) and its own buttons. Only the header is ours.

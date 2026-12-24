@@ -7,7 +7,7 @@
  * shadows fall toward the reader.
  *
  * Colours come in sets that were checked together: `ink` reads on both the
- * lit ground and the shaded ground (scripts/contrast.mjs fails if not).
+ * lit ground and the shaded ground (tests/blocks.test.ts fails if not).
  */
 
 import type { Light, Palette, RGB } from "@/blocks/renderer";

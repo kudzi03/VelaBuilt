@@ -27,7 +27,7 @@ export const TRACK_EVENTS = [
   "phone_click", // tel:
   "whatsapp_click", // wa.me / whatsapp
   "book_call_click", // a scheduling link (Calendly, Cal.com, Google booking)
-  "demo_interaction", // System Lab / demo interaction
+  "demo_interaction", // a press inside any [data-demo] region
   "scroll", // 90% depth on a page
 ] as const;
 

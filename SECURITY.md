@@ -170,11 +170,13 @@ What limits the practical risk:
 
 - The site renders **no user-generated content**. Nothing a visitor supplies is
   echoed back into any page — the enquiry confirmation shows a server-generated
-  reference and the first name the visitor typed, both React-escaped.
+  reference and the email address the visitor typed, both React-escaped. A name
+  typed on the home page is drawn as shapes or as React-escaped text, in that
+  browser only.
 - All JSON-LD is generated server-side from typed content, never from input.
 - `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` and
   `frame-ancestors 'none'` close the usual escalation routes.
-- `connect-src` allows only this origin and the voice provider (ElevenLabs).
+- `connect-src` allows only this origin.
 - There are no third-party scripts, tags or embeds. Analytics is first-party:
   the page beacons to `/api/track`, which forwards to GA4 server-side.
 
@@ -229,37 +231,10 @@ property is worth keeping deliberately.
   an error page or a timeout makes the route report failure to the visitor.
 - Visitor text that Sheets would evaluate as a formula is stored as text.
 
-## The voice guide
-
-- **The ElevenLabs API key never reaches the browser.** It is read only by
-  `/api/voice/session`, which exchanges it for a short-lived WebRTC
-  conversation token (or, failing that, a signed WebSocket URL). No `NEXT_PUBLIC_` variable
-  holds anything ElevenLabs issues. Without a key the route returns the
-  public agent id, and the agent's allowlist (velabuilt.com,
-  www.velabuilt.com, vela-built.vercel.app) is the gate.
-- The session route is POST-only, rate-limited to 6 per minute per IP, and
-  `no-store`.
-- **The agent can only move the page along enumerated rails.** Seven client
-  tools, every parameter an enum except the prefill summary, and every call
-  re-validated by `parseToolCall` (`src/voice/tools.ts`) with own-property
-  lookups. There is no tool that takes a URL, selector, script or HTML. The
-  prefill summary is stripped of control characters, capped at 1,200
-  characters and rendered as text.
-- **Nothing is submitted by voice.** `prefill_enquiry` shows the summary and
-  waits for the visitor to press "Yes, open the form"; the visitor then
-  reviews and sends the form themselves.
-- The client may override only `text_only` on the agent. Prompt, first
-  message, voice, LLM and tools cannot be changed from the browser.
-- The microphone is requested only after the consent sheet, only for Start
-  talking, and released on End. `Permissions-Policy: microphone=(self)`.
-- Privacy on the agent: voice not recorded, audio deleted, transcripts kept
-  30 days. `/privacy#talking-to-vela` says the same.
-
 ## Maintenance
 
 ```bash
 npm audit --omit=dev     # dependency advisories
 npm run check            # types, lint, build
-node scripts/qa.mjs           # every route, six widths, fallbacks
-node scripts/voice-tools.mjs  # voice tool rails, against a mocked socket
+node scripts/qa.mjs      # every page, six sizes, fallbacks (needs a running build)
 ```
