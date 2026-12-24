@@ -46,18 +46,17 @@ expect some variation. Building the letters keeps the home page busy for about
 **Not checked:** a real iPhone or Android phone, Safari, Firefox, and a person
 using a screen reader.
 
-## What is needed to go live
+## Live since 2026-12-24
 
-1. **Approval to deploy.** Merge this branch into
-   `claude/velabuilt-cinematic-site-69azha`. Vercel deploys that branch to
-   velabuilt.com. To go back, promote the previous deployment in Vercel.
-2. **One real message.** Send the form once on velabuilt.com and check that it
-   reaches the sheet. Nothing about delivery changed, but nothing on a branch can
-   prove the live sheet.
-3. **`ELEVENLABS_AGENT_ID`** is no longer read by anything. It can be removed from
-   Vercel whenever convenient.
+Commit `24e48f5` is on velabuilt.com. Checked there the same evening, with
+everything the pages send intercepted: all 17 earlier addresses still open
+(`/system-lab` moves to `/what-we-do`), search engines are not blocked, no console
+errors, and the form reaches its thank-you on phone and laptop.
 
-No other setting, DNS record or credential needs to change.
+- **Still to confirm:** one real message from velabuilt.com reaching the sheet.
+- **To go back:** promote deployment `dpl_H5MiR55hq2jJ8LUvKeFMKjbg15np` in Vercel.
+- **`ELEVENLABS_AGENT_ID`** is no longer read by anything. It can be removed from
+  Vercel whenever convenient.
 
 ## Previews share the live inquiry sheet
 
@@ -79,7 +78,8 @@ The site leaves these out until somebody supplies them:
 
 ## Limits
 
-- The letters are drawn with WebGL2. Without it, or before it is ready, the same
-  name is painted as a flat picture with the same shadows.
+- The letters are drawn with WebGL2. Without it, the same name is painted as a flat
+  picture with shadows. While it loads (1 to 4 seconds on a slow laptop, once 8)
+  the name lies flat without shadows, and every word and button already works.
 - The sample calls, chats and quotes are written by hand. No AI model runs on
   this site.
