@@ -21,7 +21,7 @@ const SECTIONS = [
   {
     title: "While you look around",
     body: [
-      "We count visits with Google Analytics: which pages are read, roughly where the visit came from (country, and the site or search that sent it), the kind of device and browser, and which buttons are pressed.",
+      "We count visits with Google Analytics: which pages are read, roughly where the visit came from (country and region, and the site or search that sent it), the kind of device, which buttons and demonstrations are pressed, and whether somebody reached the end of a page.",
       "Your browser never talks to Google for this. Pages send a short note to our own server, and the server passes it on without your network address, only the country and region it points to. No cookies are set and nothing is written to your browser, so a later visit can’t be linked to this one.",
       "Google Analytics never receives your name, your email address or anything you type. When an inquiry is sent, it’s told only that one was sent and what it was about, for example a website or follow-up.",
     ],
@@ -42,7 +42,7 @@ const SECTIONS = [
   {
     title: "Where it goes",
     body: [
-      "Your inquiry is delivered to VelaBuilt. It may also go into the tools we use to keep track of our own work, as a record of the inquiry and a reminder to reply.",
+      "Your inquiry is saved in a private Google Sheet that belongs to VelaBuilt, and it may be emailed to us as well. That’s how we keep track of who to reply to. It’s separate from the visit counting described above.",
     ],
   },
   {
@@ -61,7 +61,7 @@ const SECTIONS = [
   {
     title: "The demonstrations",
     body: [
-      "The restaurant, the phone call, the chat and the customer list on this site are made up. They run in your browser, and nothing you do in them is stored or sent.",
+      "The restaurant, the street, the phone call, the follow-up messages, the chat and the customer list on this site are made up, and they run in your browser. What you choose or type in them isn’t stored or sent. We only count that a demonstration was used.",
     ],
   },
   {

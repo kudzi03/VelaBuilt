@@ -99,7 +99,7 @@ export const services: readonly Service[] = [
     name: "Getting found online",
     title: "Get found on Google and in AI answers",
     summary:
-      "We help people find your business when they search for what you do, and make sure Google and AI assistants describe you correctly.",
+      "We help people find your business when they search for what you do, and correct the details that Google and AI assistants rely on.",
     audience: "Businesses that are hard to find online, or described wrongly when they are found.",
     line: "Be there when someone nearby goes looking.",
     intro:
@@ -137,11 +137,11 @@ export const services: readonly Service[] = [
     name: "Call and message answering",
     title: "Calls and messages answered, day and night",
     summary:
-      "An assistant that answers calls and chats using information you approve, books people in, takes messages and hands over to you when it should.",
+      "An AI assistant that answers calls and chats using information you approve, books people in, takes messages and hands over to you when it should.",
     audience: "Businesses that miss calls while they work, or answer the same questions every day.",
-    line: "Somebody picks up. Even when you can’t.",
+    line: "Your calls get answered, even when you can’t pick up.",
     intro:
-      "An AI assistant answers by phone or chat, using only what you’ve told it. It deals with the everyday questions, books people in, and passes anything tricky to you.",
+      "An AI assistant answers by phone or chat, from what you’ve told it. It deals with the everyday questions, books people in, and passes anything tricky to you.",
     familiar: [
       "You call people back at seven, and they’ve already found someone.",
       "You answer the same five questions all day long.",
@@ -152,12 +152,12 @@ export const services: readonly Service[] = [
       { name: "It picks up", body: "By phone or by chat, whatever the time." },
       { name: "It knows your business", body: "Your hours, prices, areas and rules, written down and approved by you." },
       { name: "It books, or takes a message", body: "Connected to the calendar and tools you already use, wherever they allow it." },
-      { name: "It knows when to stop", body: "If it isn’t sure, it says so and passes the person to you. It never invents a price." },
+      { name: "It knows when to stop", body: "If it isn’t sure, it’s built to say so and pass the person to you. We test it on your prices before it goes live." },
       { name: "It sorts the inbox", body: "It can read what comes in, draft replies and put the urgent ones on top. You press send." },
     ],
     steps: [
       { name: "List the questions", body: "What people ask, what the right answer is, and which ones should always come to you." },
-      { name: "Agree what it may do", body: "Answer? Book? Take a message? You draw the line, and it stays there." },
+      { name: "Agree what it may do", body: "Answer? Book? Take a message? You decide, and we test that it sticks to it." },
       { name: "Try to break it", body: "We test it with easy questions, awkward ones and ones it must refuse. You should too." },
       { name: "Switch it on", body: "You can read every conversation, change what it knows, and turn it off whenever you like." },
     ],

@@ -11,6 +11,10 @@
   gap: 56px clamp(48px, 8vw, 150px);
   align-items: center;
 }
+/* On the assistant page this scene ends here, without its link. */
+.grid:last-child {
+  padding-bottom: clamp(100px, 11vw, 170px);
+}
 .words {
   display: grid;
   gap: 26px;
@@ -26,6 +30,12 @@
 .told li {
   padding-block: 0.7em;
   border-bottom: 1.5px solid #ffffff3d;
+}
+.day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 22px;
 }
 .switch {
   position: relative;
@@ -68,6 +78,22 @@
 .switch input:checked + i::before {
   transform: translateX(26px);
   background: #201204;
+}
+@media (forced-colors: active) {
+  .switch i {
+    border: 2px solid;
+  }
+  .switch i::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .switch input:checked + i {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .switch input:checked + i::before {
+    background: HighlightText;
+  }
 }
 .switch input:focus-visible + i {
   outline: 3px solid var(--ink);

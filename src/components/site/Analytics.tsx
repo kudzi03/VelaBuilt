@@ -40,7 +40,7 @@ export function Analytics() {
       if (!target?.closest) return;
 
       const demo = target.closest<HTMLElement>("[data-demo]");
-      if (demo && target.closest("button, a, [role=button], [role=tab]")) {
+      if (demo && target.closest("button, a, input, [role=button], [role=tab]")) {
         track("demo_interaction", { demo: demo.dataset.demo || window.location.pathname });
       }
 

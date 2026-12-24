@@ -24,7 +24,7 @@ const HURDLES = [
   },
   {
     name: "Are these people really accredited?",
-    body: "Anyone can say so. The Botswana Qualifications Authority accreditation and HRDC approval are shown as a record on the first screen, so the buyer can check instead of taking our word for it.",
+    body: "Anyone can say so. The page opens with it: accredited by the Botswana Qualifications Authority, with courses approved by the Human Resource Development Council (HRDC). On a laptop, the registration number and expiry date sit beside the headline, so the buyer can check.",
   },
   {
     name: "What will it cost for my team?",

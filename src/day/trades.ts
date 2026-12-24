@@ -56,11 +56,11 @@ export const TRADES: Record<TradeId, Trade> = {
       job: "a leaking roof",
       lines: [
         ["caller", "Hi, there’s water coming through my bedroom ceiling."],
-        ["you", "Sorry to hear that. This is the assistant for {name}. Is it dripping right now?"],
+        ["you", "Sorry to hear that. I’m the AI assistant for {name}. Is it dripping right now?"],
         ["caller", "Yes. I’ve got a bucket under it."],
         ["you", "I can book someone for 8:30 tomorrow, or have the owner call you in the next hour."],
-        ["caller", "8:30 tomorrow, please."],
-        ["you", "You’re booked. I’ll text you the details, and the team has your address."],
+        ["caller", "8:30 tomorrow, please. It’s 14 Mill Lane."],
+        ["you", "14 Mill Lane, tomorrow at 8:30. You’re booked, and I’ll text you the details."],
       ],
       booked: "Maya, ceiling leak, tomorrow 8:30 am",
     },
@@ -96,7 +96,7 @@ export const TRADES: Record<TradeId, Trade> = {
       job: "a new patient",
       lines: [
         ["caller", "Hello, I’ve hurt my knee running. Can someone see me this week?"],
-        ["you", "Yes. This is the assistant for {name}. Do evenings suit you, or daytime?"],
+        ["you", "Yes. I’m the AI assistant for {name}. Do evenings suit you, or daytime?"],
         ["caller", "Evenings, if you’ve got one."],
         ["you", "Thursday at 6:15 is free. First visits take 45 minutes. Shall I hold it?"],
         ["caller", "Yes please."],
@@ -136,7 +136,7 @@ export const TRADES: Record<TradeId, Trade> = {
       job: "a course for twenty",
       lines: [
         ["caller", "Hi, I need twenty people trained in first aid by the end of the month."],
-        ["you", "We can help. This is the assistant for {name}. Would that be at your site?"],
+        ["you", "We can help. I’m the AI assistant for {name}. Would that be at your site?"],
         ["caller", "Yes, we have a meeting room."],
         ["you", "Then it’s two groups of ten. I have the 21st or the 23rd. Which works?"],
         ["caller", "The 21st."],
@@ -176,7 +176,7 @@ export const TRADES: Record<TradeId, Trade> = {
       job: "a four-meter gate",
       lines: [
         ["caller", "Hi, how much for a sliding gate, about four meters wide?"],
-        ["you", "This is the assistant for {name}. Is that opening measured, or a guess?"],
+        ["you", "I’m the AI assistant for {name}. Is that opening measured, or a guess?"],
         ["caller", "A guess, really."],
         ["you", "Then let’s measure it first. Someone can come on Wednesday at 10, for free."],
         ["caller", "Wednesday’s good."],
@@ -216,7 +216,7 @@ export const TRADES: Record<TradeId, Trade> = {
       job: "a table for eight",
       lines: [
         ["caller", "Hi, do you have a table for eight on Saturday?"],
-        ["you", "This is the assistant for {name}. I have 6:30 or 8:45. Which is better?"],
+        ["you", "I’m the AI assistant for {name}. I have 6:30 or 8:45. Which is better?"],
         ["caller", "8:45. One of us is vegan."],
         ["you", "That’s easy, there’s a vegan dish on every course. What name shall I use?"],
         ["caller", "Ana."],

@@ -22,58 +22,30 @@ export type Focus = (typeof FOCUS_OPTIONS)[number];
 export interface FlowOption {
   readonly value: string;
   readonly label: string;
-  readonly hint?: string;
 }
 
 export interface FlowStep {
   readonly id: string;
   readonly question: string;
-  readonly help?: string;
   readonly multi?: boolean;
   readonly options: readonly FlowOption[];
 }
 
+export const focusLabel: Record<Focus, string> = {
+  website: "A website",
+  discoverability: "Getting found",
+  ai: "Answering calls and messages",
+  "follow-up": "Following up",
+  systems: "Keeping track",
+  automation: "Less admin",
+  "not-sure": "Not sure yet",
+};
+
+/** The same words on the form, in the email and in the sheet. */
 export const focusStep: FlowStep = {
   id: "focus",
-  question: "What are you trying to improve?",
-  help: "Pick the closest. We will work out the detail together.",
-  options: [
-    {
-      value: "website",
-      label: "Website",
-      hint: "It undersells the business, or nobody inquires.",
-    },
-    {
-      value: "follow-up",
-      label: "Following up with customers",
-      hint: "Inquiries arrive and then go quiet.",
-    },
-    {
-      value: "automation",
-      label: "Reducing repeat work",
-      hint: "People repeat work software could do.",
-    },
-    {
-      value: "ai",
-      label: "AI help with questions or admin",
-      hint: "Answering questions, sorting messages or drafting replies.",
-    },
-    {
-      value: "systems",
-      label: "Keeping business work organised",
-      hint: "Customer details, enquiries and key numbers in one place.",
-    },
-    {
-      value: "discoverability",
-      label: "Getting found online",
-      hint: "Hard to find, or described inaccurately.",
-    },
-    {
-      value: "not-sure",
-      label: "Not sure yet",
-      hint: "Something is not working. That is enough to start.",
-    },
-  ],
+  question: "What do you need most?",
+  options: FOCUS_OPTIONS.map((value) => ({ value, label: focusLabel[value] })),
 };
 
 /** Second question, chosen by focus. */
@@ -127,7 +99,7 @@ export const branchSteps: Record<Focus, FlowStep> = {
       { value: "reception", label: "Answering common questions first" },
       { value: "summarising", label: "Summarizing calls, notes or documents" },
       { value: "classifying", label: "Sorting requests and sending them to the right person" },
-      { value: "unsure", label: "Not sure — that is part of the question" },
+      { value: "unsure", label: "Not sure yet" },
     ],
   },
   systems: {
@@ -136,11 +108,11 @@ export const branchSteps: Record<Focus, FlowStep> = {
     multi: true,
     options: [
       { value: "crm", label: "Customer details and possible new work" },
-      { value: "enquiries", label: "Enquiries and who owns them" },
+      { value: "enquiries", label: "Inquiries, and who is dealing with them" },
       { value: "dashboards", label: "The numbers we run the business on" },
       { value: "jobs", label: "Jobs, projects or bookings" },
       { value: "integrations", label: "Tools that do not share information" },
-      { value: "unsure", label: "Not sure — that is part of the question" },
+      { value: "unsure", label: "Not sure yet" },
     ],
   },
   discoverability: {
@@ -179,16 +151,6 @@ export const timelineStep: FlowStep = {
     { value: "planning", label: "Planning ahead" },
     { value: "exploring", label: "Exploring options" },
   ],
-};
-
-export const focusLabel: Record<Focus, string> = {
-  website: "A website",
-  discoverability: "Getting found",
-  ai: "Answering calls and messages",
-  "follow-up": "Following up",
-  systems: "Keeping track",
-  automation: "Less admin",
-  "not-sure": "Not sure yet",
 };
 
 /** Ordered step ids for a given focus — used by client and server alike. */

@@ -824,11 +824,27 @@ export interface Layout {
 }
 
 const SPACE = 0.34;
-const naturalWidth = (ch: string) => G[ch]?.width ?? 0.8;
+
+/** Scripts whose letters join up, stack or run from the right. A line stands as one block. */
+const JOINED =
+  /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\p{Script=Tibetan}\p{Script=Mongolian}]/u;
+/** Scripts with capitals, which can fill the whole height of a block. */
+const CAPITALS = /[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{N}]/u;
+
+const cut = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter("en", { granularity: "grapheme" }) : null;
+/** What stands up on its own: a letter with its accents, or a whole joined line. */
+const pieces = (line: string): string[] =>
+  JOINED.test(line) ? [line] : cut ? Array.from(cut.segment(line), (s) => s.segment) : [...line];
+
+const naturalWidth = (ch: string) => G[ch]?.width ?? (JOINED.test(ch) ? Math.max(0.8, ch.replace(/\p{M}/gu, "").length * 0.6) : 0.8);
+
+/** Size and baseline for a letter we have to set in type. */
+export const typeset = (l: Letter) => (CAPITALS.test(l.ch) ? { size: l.h * 1.36, base: l.h } : { size: l.h, base: l.h * 0.82 });
 
 /** What the alphabet will actually set: capitals, one space at a time. */
 export function normalise(raw: string): string {
   return raw
+    .normalize("NFC")
     .replace(/[\u2018\u2019\u0060\u00b4]/g, "'")
     .replace(/[\u2013\u2014]/g, "-")
     .replace(/[^\p{L}\p{N}\p{M} &'.,+/!?-]/gu, "")
@@ -851,7 +867,7 @@ export function shorten(name: string): string {
 const measure = (line: string, tracking: number) => {
   let w = 0;
   let letters = 0;
-  for (const ch of line) {
+  for (const ch of pieces(line)) {
     if (ch === " ") w += SPACE;
     else {
       w += naturalWidth(ch);
@@ -930,7 +946,7 @@ export function layout(name: string, boxW: number, boxH: number, opts: LayoutOpt
     const lineW = natural * cap * f;
     let x = align === "center" ? (boxW - lineW) / 2 : 0;
     widest = Math.max(widest, lineW);
-    for (const ch of line) {
+    for (const ch of pieces(line)) {
       if (ch === " ") {
         x += SPACE * cap * f;
         continue;

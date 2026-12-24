@@ -54,7 +54,7 @@
 .phone[data-phase="ringing"] {
   --z: 34px;
   transform: translateY(-14px);
-  background: #e23a26;
+  background: #d5301d;
   color: #fff;
   --front: #8f1d10;
   animation: ring 0.9s linear 3;
@@ -104,6 +104,10 @@
   display: grid;
   gap: 16px;
   padding-bottom: 6px;
+}
+/* A focus ring has to show on the dark card. */
+.phone:is([data-phase="stopped"], [data-phase="missed"]) .pick {
+  --ink: #f2f8fa;
 }
 .pick :global(.btn) {
   --front: #00000066;

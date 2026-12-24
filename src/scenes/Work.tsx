@@ -65,7 +65,7 @@ export function Work() {
             width={1600}
             height={1000}
             sizes="(max-width: 760px) 70vw, 42vw"
-            alt="Cardio Life’s home page, with its accreditation shown beside the course list."
+            alt="Cardio Life’s home page: a headline about training from a provider you can verify, with an accreditation record beside it."
           />
           <Image className="slab" src="/work/cardio-life/mobile.webp" width={780} height={1328} sizes="(max-width: 760px) 30vw, 15vw" alt="" />
         </Link>
@@ -98,7 +98,10 @@ export function Work() {
   );
 }
 
-/** An empty plot with the visitor’s name marked out on it. */
+/** The button they pressed is gone, so the keyboard moves to what replaced it. */
+const takeFocus = (el: HTMLAnchorElement | null) => el?.focus({ preventScroll: true });
+
+/** An empty plot with the visitor’s name marked out on it. Never the example’s: these are real clients. */
 function Yours() {
   const { sign, name, isOwn } = useNamed();
   const [up, setUp] = useState(false);
@@ -115,8 +118,8 @@ function Yours() {
   return (
     <div className={css.yours}>
       <Plot
-        className={css.empty}
-        sign={sign}
+        className={up ? css.empty : `${css.empty} ${css.marked}`}
+        sign={isOwn ? sign : "YOUR NAME HERE"}
         hour="noon"
         from={800}
         to={850}
@@ -128,9 +131,11 @@ function Yours() {
         onReady={ready}
       />
       <div className={`wrap ${css.next}`}>
-        <p className="t3">{up ? "Looks good there." : isOwn ? `There’s room here for ${name}.` : "There’s room here for you."}</p>
+        <p className="t3" id="yours-says">
+          {up ? "Looks good there." : isOwn ? `There’s room here for ${name}.` : "There’s room here for you."}
+        </p>
         {up ? (
-          <Link href="/start" className="slab btn" data-main="">
+          <Link ref={takeFocus} href="/start" className="slab btn" data-main="" aria-describedby="yours-says">
             Start a project
           </Link>
         ) : (

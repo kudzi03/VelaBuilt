@@ -35,9 +35,11 @@ export default function WorkPage() {
             two we made for ourselves.
           </p>
         </div>
+      </Ground>
 
+      <Ground hour="sunset" from={1090} to={1130} label="Kingson Engineering" id="kingson-engineering">
         <article className={css.one}>
-          <Plot className={css.name} sign={kingson.sign} hour="noon" from={700} to={745} height={0.36} wide={[1160, 330]} tall={[350, 170]} lines={2} />
+          <Plot className={css.name} sign={kingson.sign} hour="sunset" from={1090} to={1130} height={0.36} wide={[1160, 330]} tall={[350, 170]} lines={2} />
           <div className={`wrap ${css.big}`}>
             <Link href={kingson.href} aria-label="How we made the Kingson Engineering website">
               <Image
@@ -124,6 +126,21 @@ export default function WorkPage() {
             <p className="lede">{dot.label}.</p>
             <p>{dot.what} We wrote it, designed it and animated it to see how much of that story fits in half a minute.</p>
             <p className="small">It has sound, so mind who’s next to you.</p>
+            <details className="ask">
+              <summary>Read the film instead</summary>
+              <p>
+                A small gold ball bounces through the dark. The words say: This dot wants to give you money. It called. You were
+                busy. So it called someone else. Ka-ching.
+              </p>
+              <p>
+                Hundreds more balls rain down through more words: Missed calls. Late replies. Forgotten quotes. Then they stop in
+                mid-air. VelaBuilt catches them.
+              </p>
+              <p>
+                The screen turns white. Now it gets an answer. A follow-up. A booking. The balls drop into a board and spell it out:
+                Now you’re busy. The good kind. It ends on our name, and: Don’t miss the next one. Talk to us, velabuilt.com.
+              </p>
+            </details>
           </div>
         </article>
       </Ground>

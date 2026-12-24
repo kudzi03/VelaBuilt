@@ -2,10 +2,11 @@ import { ImageResponse } from "next/og";
 import { site } from "@/content/site";
 import { HOURS, shadow, sunAt } from "@/day/light";
 import { signPath } from "@/day/Painted";
+import { CARD_ALT } from "@/lib/seo";
 
 /** The social card, drawn from the same alphabet and the same sun as the site. */
 
-export const alt = "The words Your name here, standing up like buildings in early sunlight. VelaBuilt.";
+export const alt = CARD_ALT;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

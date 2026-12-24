@@ -41,7 +41,7 @@ export const works: readonly Work[] = [
     title: "Cardio Life",
     sign: "Cardio Life",
     label: "First aid and safety training, Botswana",
-    what: "People buying training for work have to prove the trainer is accredited. So the proof is the first thing on the page.",
+    what: "People buying training for work have to prove the trainer is accredited. So that’s the first thing the page tells them.",
     href: "/work/cardio-life",
     live: "https://www.cardiolife.co.bw/",
     hour: "late",

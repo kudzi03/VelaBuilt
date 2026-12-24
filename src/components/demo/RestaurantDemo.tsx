@@ -98,7 +98,8 @@ function Arrival() {
       setShot("opening");
     }
     if (shot === "seated") el.currentTime = 0;
-    el.play().catch(() => setShot("failed"));
+    // Pausing before it has loaded is a choice, not a failure.
+    el.play().catch((err: Error) => err.name !== "AbortError" && setShot("failed"));
   };
 
   useEffect(() => {
@@ -269,7 +270,7 @@ function Book() {
               </button>
             </section>
           </div>
-          <p className={css.quiet}>Pretend messages, pretend names. Nothing you do here is saved or sent.</p>
+          <p className={css.quiet}>Pretend messages, pretend names. What you choose here isn’t saved or sent.</p>
         </div>
       )}
     </section>

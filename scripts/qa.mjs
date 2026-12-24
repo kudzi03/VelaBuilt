@@ -3,7 +3,9 @@
  *
  *   npm run build && npx next start -p 3100
  *   node scripts/qa.mjs phone          every page at one size, with axe
+ *   node scripts/qa.mjs phone:2/3      the second third of those pages
  *   node scripts/qa.mjs behaviour      what the site does, and does without
+ *   node scripts/qa.mjs form keyboard  only those parts of it
  *   node scripts/qa.mjs                everything, one after another
  *
  * Sizes: small, phone, android, tablet, laptop, wide. Each argument is
@@ -35,16 +37,23 @@ const SIZES = {
 const asked = process.argv.slice(2);
 const jobs = asked.length ? asked : [...Object.keys(SIZES), "behaviour"];
 const failures = new Set();
-const fail = (where, what) => failures.add(`${where}: ${what}`);
-const launch = (args = []) => chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args });
+const fail = (where, what) => {
+  const line = `${where}: ${what}`;
+  if (!failures.has(line)) console.log(` x ${line}`);
+  failures.add(line);
+};
+// Without the flag headless Chrome draws WebGL on the processor, which is many times slower.
+const launch = (args = ["--ignore-gpu-blocklist"]) => chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args });
 const settle = (page, ms = 500) => page.waitForTimeout(ms);
 
 /* ── every page at one size ─────────────────────────────────────────── */
-async function pages(name) {
+async function pages(name, part = "1/1") {
+  const [nth, of] = part.split("/").map(Number);
+  const routes = ROUTES.filter((_, i) => i % of === nth - 1);
   const { width, height, touch, axe } = SIZES[name];
   const browser = await launch();
   const ctx = await browser.newContext({ viewport: { width, height }, isMobile: !!touch, hasTouch: !!touch, bypassCSP: !!axe });
-  for (const route of ROUTES) {
+  for (const route of routes) {
     const page = await ctx.newPage();
     const where = `${name} ${route}`;
     const expected = route.includes("does-not-exist") ? 404 : 200;
@@ -94,14 +103,13 @@ async function pages(name) {
     await page.close();
   }
   await browser.close();
-  console.log(`${name}: ${ROUTES.length} pages looked at`);
+  console.log(`${name}: ${routes.length} pages looked at`);
 }
 
 /* ── what the site does, and does without ───────────────────────────── */
-async function behaviour() {
-  const browser = await launch();
-
-  { // Without scripts: every word, a painted name, and a form that posts.
+const BEHAVIOUR = {
+  // Without scripts: every word, a painted name, and a form that posts.
+  "no-scripts": async (browser) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 800 } });
     const page = await ctx.newPage();
     await page.goto(BASE + "/");
@@ -111,9 +119,10 @@ async function behaviour() {
     if (!(await page.locator('form[action="/api/enquiry"][method="post"]').count())) fail("no scripts", "no form to post");
     if (!(await page.locator('input[name="focus"][value="website"]').isChecked())) fail("no scripts", "the service was not picked");
     await ctx.close();
-  }
+  },
 
-  { // Without WebGL, or asking for less motion: the scenes still answer.
+  // Without WebGL, or asking for less motion: the scenes still answer.
+  fallbacks: async (browser) => {
     const plain = await launch(["--disable-3d-apis"]);
     for (const [name, b, opts] of [["no 3D", plain, {}], ["less motion", browser, { reducedMotion: "reduce" }]]) {
       const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, ...opts });
@@ -131,9 +140,10 @@ async function behaviour() {
       await ctx.close();
     }
     await plain.close();
-  }
+  },
 
-  { // A name typed once turns up everywhere, and nowhere else.
+  // A name typed once turns up everywhere, and nowhere else.
+  name: async (browser) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const page = await ctx.newPage();
     const posts = [];
@@ -147,9 +157,76 @@ async function behaviour() {
     if ((await ctx.cookies()).length) fail("storage", "a cookie was set");
     if (await page.evaluate(() => localStorage.length + sessionStorage.length)) fail("storage", "something was stored in the browser");
     await ctx.close();
-  }
+  },
 
-  { // Keyboard: a way past the menu, and always a visible place.
+  // On a slow connection people type before the scripts arrive. That counts.
+  early: async (browser) => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    let open;
+    const gate = new Promise((r) => (open = r));
+    await page.route("**/_next/static/**/*.js*", async (r) => { await gate; await r.continue().catch(() => {}); });
+    await page.goto(BASE + "/", { waitUntil: "commit" });
+    await page.locator('#top input[name="organization"]').fill("مخبز النور");
+    await page.locator('#start textarea[name="message"]').fill("Two lines.\nTyped early.");
+    await page.locator('#start input[name="focus"][value="ai"]').check({ force: true });
+    open();
+    await page.getByText("مخبز النور is up.").first().waitFor({ timeout: 20000 }).catch(() => fail("early", "the name typed early was lost"));
+    if ((await page.locator('#top svg[data-size="tall"] text').allTextContents()).join(" ") !== "مخبز النور") fail("early", "a joined script was pulled apart");
+    if ((await page.locator('#start textarea[name="message"]').inputValue()) !== "Two lines.\nTyped early.") fail("early", "the message typed early was lost");
+    if (!(await page.locator('#start input[name="focus"][value="ai"]').isChecked())) fail("early", "the choice made early was lost");
+    await page.close();
+  },
+
+  // Scenes: what changed is said as well as shown, and the keyboard is never dropped.
+  scenes: async (browser) => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await page.goto(BASE + "/", { waitUntil: "load" });
+    const press = async (scene, name) => {
+      const b = page.locator(scene).getByRole("button", { name });
+      await b.scrollIntoViewIfNeeded();
+      await b.focus();
+      await page.keyboard.press("Enter");
+      await settle(page, 300);
+    };
+    const said = (scene) => page.locator(`${scene} [role=status]`).allTextContents().then((t) => t.join(" "));
+    await press("#found", /easy to find/i);
+    if (!/drop back/.test(await said("#found"))) fail("scenes", "the street changed without saying so");
+    await press("#follow-up", "Next day");
+    if (!/Left alone: .+Followed up: /.test(await said("#follow-up"))) fail("scenes", "the next day was not read out");
+    await press("#work", "Put it up");
+    if ((await page.evaluate(() => document.activeElement?.textContent)) !== "Start a project") fail("scenes", "the keyboard was dropped after Put it up");
+    const ask = /open Saturday/i;
+    await press("#after-hours", ask);
+    await page.locator("#after-hours").getByRole("switch", { name: "Saturdays" }).press("Space");
+    await press("#after-hours", ask);
+    if (!(await page.locator('#start input[name="focus"][value="ai"]').isChecked())) fail("scenes", "the form didn’t pick the thing they had just tried");
+    const log = await page.locator("#after-hours [role=log]").innerText();
+    if (!/Open Saturdays/.test(log) || !/Closed on Saturdays/.test(log)) fail("scenes", "asking again did not give the new answer beside the old one");
+    const stop = page.getByRole("button", { name: "Stop the people walking" });
+    // Nobody is walking, so there is nothing to stop, until the opening is drawn.
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await stop.click();
+    const crowd = () => page.evaluate(() => document.querySelectorAll("#top canvas")[1].toDataURL().length + document.querySelectorAll("#top canvas")[1].toDataURL().slice(-4000));
+    await page.mouse.move(5, 5);
+    await settle(page, 1500);
+    const before = await crowd();
+    await settle(page, 1200);
+    if ((await crowd()) !== before) fail("scenes", "people kept walking after Stop");
+    // Pressed things say longer things. They still have to fit the smallest phone.
+    await page.setViewportSize({ width: 320, height: 640 });
+    for (const b of await page.locator("main button[data-main]").all()) {
+      for (let i = 0; i < 9; i++) {
+        await b.evaluate((e) => e.isConnected && e.click(), null, { timeout: 2000 }).catch(() => {});
+        await settle(page, 60);
+        const w = await page.evaluate(() => document.documentElement.scrollWidth);
+        if (w > 320) { fail("scenes", `${w - 320}px wider than a small phone after "${await b.textContent().catch(() => "a press")}"`); break; }
+      }
+    }
+    await page.close();
+  },
+
+  // Keyboard: a way past the menu, and always a visible place.
+  keyboard: async (browser) => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     await page.goto(BASE + "/", { waitUntil: "load" });
     await page.keyboard.press("Tab");
@@ -159,10 +236,13 @@ async function behaviour() {
       const s = await page.evaluate(() => {
         const el = document.activeElement;
         if (!el || el === document.body) return null;
-        const seen = [el, el.nextElementSibling, el.closest("label")].filter(Boolean).some((e) => getComputedStyle(e).outlineStyle !== "none" && parseFloat(getComputedStyle(e).outlineWidth) >= 2);
+        const seen = [el, el.nextElementSibling, el.closest("label")].filter(Boolean).some((e) => getComputedStyle(e).outlineStyle !== "none" && parseFloat(getComputedStyle(e).outlineWidth) >= 2)
+          // The work panels draw their ring inside themselves.
+          || parseFloat(getComputedStyle(el, "::after").borderTopWidth) >= 2;
         const r = el.getBoundingClientRect();
         const name = el.getAttribute("aria-label") || el.labels?.[0]?.textContent?.trim() || el.textContent?.trim() || el.getAttribute("aria-labelledby");
-        return { tag: el.tagName, name: name?.slice(0, 40), seen, off: r.bottom < 0 || r.top > innerHeight };
+        // The slider's ring is on its thumb, which scripts cannot measure.
+        return { tag: el.tagName, name: name?.slice(0, 40), seen: seen || el.type === "range", off: r.bottom < 0 || r.top > innerHeight };
       });
       if (!s) break;
       if (!s.name) fail("keyboard", `a ${s.tag} has no name`);
@@ -170,12 +250,13 @@ async function behaviour() {
       if (s.off) fail("keyboard", `"${s.name}" is off the screen when focused`);
     }
     await page.close();
-  }
+  },
 
-  { // The phone menu holds focus and lets go of it.
+  // The phone menu holds focus and lets go of it.
+  menu: async (browser) => {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await page.goto(BASE + "/about", { waitUntil: "load" });
-    const opener = page.getByRole("button", { name: /menu/i }).first();
+    const opener = page.getByRole("link", { name: "Menu", exact: true });
     await opener.click();
     if (!(await page.locator("dialog[open]").count())) fail("phone menu", "did not open");
     await page.keyboard.press("Escape");
@@ -185,9 +266,10 @@ async function behaviour() {
     await page.waitForURL("**/work", { timeout: 15000 }).catch(() => fail("phone menu", "Our work went nowhere"));
     if (await page.locator("dialog[open]").count()) fail("phone menu", "stayed open after moving on");
     await page.close();
-  }
+  },
 
-  { // The form: helps with mistakes, keeps everything if sending fails, says thanks once.
+  // The form: helps with mistakes, keeps everything if sending fails, says thanks once.
+  form: async (browser) => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     await page.goto(BASE + "/start", { waitUntil: "load" });
     const send = page.getByRole("button", { name: "Send it" });
@@ -204,15 +286,21 @@ async function behaviour() {
     await page.getByText("That didn’t send.").waitFor({ timeout: 8000 }).catch(() => fail("form", "a failure was not shown"));
     if ((await page.locator('[name="message"]').inputValue()) !== "Local test. Please ignore.") fail("form", "the message was lost");
     await page.unroute("**/api/enquiry");
+    await page.route("**/api/enquiry", (r) => r.fulfill({ status: 422, contentType: "application/json", body: '{"message":"Look again.","fieldErrors":{"email":"Please give us a valid email"}}' }));
+    await send.click();
+    await page.locator("#fault-email").waitFor({ timeout: 8000 }).catch(() => fail("form", "the server refused the email and the form didn’t say which box"));
+    if ((await page.evaluate(() => document.activeElement?.getAttribute("name"))) !== "email") fail("form", "focus did not go to the refused email");
+    await page.unroute("**/api/enquiry");
     let sent;
     await page.route("**/api/enquiry", (r) => { sent = r.request().postDataJSON(); return r.fulfill({ status: 201, contentType: "application/json", body: '{"received":true,"reference":"VB-2026-ABC123"}' }); });
     await send.click();
     await page.getByText("Got it.").waitFor({ timeout: 8000 }).catch(() => fail("form", "no thanks after sending"));
-    if (sent?.email !== "test@example.com" || sent?.consent !== true || !sent?.focus) fail("form", `sent the wrong thing: ${JSON.stringify(sent)}`);
+    if (sent?.email !== "test@example.com" || sent?.consent !== true || !sent?.focus || !(sent?.elapsedMs > 0)) fail("form", `sent the wrong thing: ${JSON.stringify(sent)}`);
     await page.close();
-  }
+  },
 
-  { // The restaurant: nothing heavy until asked, nothing real ever.
+  // The restaurant: nothing heavy until asked, nothing real ever.
+  restaurant: async (browser) => {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const film = [], posts = [];
     page.on("request", (r) => { if (r.url().endsWith("walkthrough.mp4")) film.push(1); if (r.method() === "POST" && !r.url().endsWith("/api/track")) posts.push(r.url()); });
@@ -228,9 +316,10 @@ async function behaviour() {
     if (!(await page.evaluate(() => document.activeElement?.getAttribute("name")))) fail("restaurant", "focus was lost at the end");
     if (posts.length) fail("restaurant", `sent something real: ${posts}`);
     await page.close();
-  }
+  },
 
-  { // Old addresses still arrive somewhere.
+  // Old addresses still arrive somewhere.
+  addresses: async (browser) => {
     const page = await browser.newPage();
     await page.goto(BASE + "/system-lab");
     if (!page.url().endsWith("/what-we-do")) fail("redirect", `/system-lab went to ${page.url()}`);
@@ -239,18 +328,19 @@ async function behaviour() {
       if (r.status() !== 200) fail("files", `${p} answered ${r.status()}`);
     }
     await page.close();
-  }
-  await browser.close();
-  console.log("behaviour: done");
-}
+  },
+};
 
-for (const job of jobs) {
-  if (job === "behaviour") await behaviour();
-  else if (SIZES[job]) await pages(job);
-  else throw new Error(`Unknown job "${job}"`);
+for (const job of jobs.flatMap((j) => (j === "behaviour" ? Object.keys(BEHAVIOUR) : [j]))) {
+  const [name, part] = job.split(":");
+  if (SIZES[name]) await pages(name, part);
+  else if (BEHAVIOUR[name]) {
+    const browser = await launch();
+    const began = Date.now();
+    await BEHAVIOUR[name](browser).catch((e) => fail(name, `stopped early: ${e.message.slice(0, 200)}`));
+    await browser.close();
+    console.log(`${name}: done, ${Math.round((Date.now() - began) / 1000)} s`);
+  } else throw new Error(`Unknown job "${job}"`);
 }
-if (failures.size) {
-  console.log(`\n${failures.size} to fix\n` + [...failures].map((f) => ` x ${f}`).join("\n"));
-  process.exit(1);
-}
-console.log("\nAll clean.");
+console.log(failures.size ? `\n${failures.size} to fix.` : "\nAll clean.");
+process.exitCode = failures.size ? 1 : 0;

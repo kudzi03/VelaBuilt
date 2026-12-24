@@ -1,7 +1,6 @@
 # Enquiries → Google Sheets
 
-Every enquiry from velabuilt.com (the form, `/start`, and anything Vela
-pre-fills that the visitor then sends) is appended as one row to a Google
+Every enquiry from velabuilt.com (the form on `/start`) is appended as one row to a Google
 Sheet you own. The site says "received" only after the sheet confirms the
 row; if the sheet cannot be reached, the visitor is told it did not send and
 is given the email address instead.

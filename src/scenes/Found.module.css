@@ -50,9 +50,18 @@
   justify-content: space-between;
   gap: 16px 60px;
   align-items: end;
-  padding-top: clamp(24px, 3vw, 44px);
+  padding-block: clamp(24px, 3vw, 44px) clamp(64px, 8vw, 120px);
 }
 
+/* Not enough width for both side by side. */
+@media (max-width: 1180px) {
+  .says {
+    bottom: 19%;
+  }
+  .press {
+    bottom: 6%;
+  }
+}
 @media (max-width: 760px) {
   .head {
     grid-template-columns: minmax(0, 1fr);

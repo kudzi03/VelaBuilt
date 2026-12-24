@@ -22,7 +22,7 @@ import css from "./Answer.module.css";
 type Phase = "alone" | "ringing" | "stopped" | "missed" | "covered" | "booked";
 
 export function Answer() {
-  const { sign, name, trade } = useNamed();
+  const { sign, name, isOwn, trade } = useNamed();
   const { call } = trade;
   const [phase, setPhase] = useState<Phase>("alone");
   const [said, setSaid] = useState(0);
@@ -59,7 +59,12 @@ export function Answer() {
     [onPaint],
   );
 
-  const { root, box, canvas } = useStage(sign, { hour: "late", from: 625, to: 700, height: 0.4, cam: [0.42, 0.95, 1.5] }, ready);
+  // Without WebGL there are no roofs to paint, so a press goes straight to the phone.
+  const flat = useCallback(() => {
+    if (early.current) setPhase("ringing");
+  }, []);
+
+  const { root, box, canvas } = useStage(sign, { hour: "late", from: 625, to: 700, height: 0.4, cam: [0.42, 0.95, 1.5] }, ready, flat);
 
   // A new name means clean roofs.
   const [forSign, setForSign] = useState(sign);
@@ -69,16 +74,6 @@ export function Answer() {
     setSaid(0);
   }
   useEffect(() => paint.current?.clear(), [sign]);
-
-  // Nobody lets it ring forever.
-  useEffect(() => {
-    if (phase !== "ringing") return;
-    const t = setTimeout(() => {
-      setPhase("missed");
-      paint.current?.hold(false);
-    }, 9000);
-    return () => clearTimeout(t);
-  }, [phase]);
 
   // The other call, handled while you work.
   useEffect(() => {
@@ -95,7 +90,6 @@ export function Answer() {
 
   const forMe = () => {
     if (paint.current) paint.current.auto();
-    // No WebGL, no roofs to paint: go straight to the phone.
     else if (root.current?.dataset.flat !== undefined) setPhase("ringing");
     else early.current = true;
   };
@@ -242,8 +236,8 @@ export function Answer() {
       <div className={`wrap ${css.after}`}>
         <div className="measure">
           <p>
-            It’s an AI assistant. It tells callers so, it only uses what you’ve told it, and it passes them to you when it isn’t
-            sure. This call is a sample.
+            It’s an AI assistant, and it tells callers so. It’s built to answer only from what you’ve approved, and to pass
+            people to you when it isn’t sure. This call is a sample{isOwn ? "" : `, and ${name} is made up`}.
           </p>
           <More href="/ai-systems" className={css.link}>
             How call answering works

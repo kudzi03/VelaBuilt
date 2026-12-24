@@ -59,6 +59,18 @@
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
+@media (forced-colors: active) {
+  .consent i {
+    border: 2px solid;
+  }
+  .consent input:checked + i {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .consent input:checked + i::before {
+    border-color: HighlightText;
+  }
+}
 .consent a {
   position: relative;
 }

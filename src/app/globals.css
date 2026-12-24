@@ -291,12 +291,20 @@ button.chip {
     0 calc(var(--z) * 0.14) 0 var(--front),
     0 calc(var(--z) * 0.28) 0 var(--front),
     0 calc(var(--z) * 0.42) 0 var(--front),
-    calc(var(--sx) * var(--z) * 0.16) calc(var(--z) * (0.42 + var(--sy) * 0.16)) 0 var(--shade),
-    calc(var(--sx) * var(--z) * 0.32) calc(var(--z) * (0.42 + var(--sy) * 0.32)) 0 var(--shade),
-    calc(var(--sx) * var(--z) * 0.48) calc(var(--z) * (0.42 + var(--sy) * 0.48)) 0 var(--shade),
-    calc(var(--sx) * var(--z) * 0.64) calc(var(--z) * (0.42 + var(--sy) * 0.64)) 0 var(--shade),
-    calc(var(--sx) * var(--z) * 0.82) calc(var(--z) * (0.42 + var(--sy) * 0.82)) 0 var(--shade),
-    calc(var(--sx) * var(--z)) calc(var(--z) * (0.42 + var(--sy))) 0 var(--shade);
+    calc(var(--sx) * var(--z) * 0.071) calc(var(--z) * (0.42 + var(--sy) * 0.071)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 0.143) calc(var(--z) * (0.42 + var(--sy) * 0.143)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 0.214) calc(var(--z) * (0.42 + var(--sy) * 0.214)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 0.286) calc(var(--z) * (0.42 + var(--sy) * 0.286)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 0.357) calc(var(--z) * (0.42 + var(--sy) * 0.357)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 0.429) calc(var(--z) * (0.42 + var(--sy) * 0.429)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 0.5) calc(var(--z) * (0.42 + var(--sy) * 0.5)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 0.571) calc(var(--z) * (0.42 + var(--sy) * 0.571)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 0.643) calc(var(--z) * (0.42 + var(--sy) * 0.643)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 0.714) calc(var(--z) * (0.42 + var(--sy) * 0.714)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 0.786) calc(var(--z) * (0.42 + var(--sy) * 0.786)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 0.857) calc(var(--z) * (0.42 + var(--sy) * 0.857)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 0.929) calc(var(--z) * (0.42 + var(--sy) * 0.929)) 0 var(--shade),
+    calc(var(--sx) * var(--z) * 1) calc(var(--z) * (0.42 + var(--sy) * 1)) 0 var(--shade);
 }
 
 .btn {
@@ -519,6 +527,25 @@ textarea.well {
   }
   .passing {
     display: none;
+  }
+}
+
+/* Contrast themes drop shadows and backgrounds, which is how we draw edges. */
+@media (forced-colors: active) {
+  .slab,
+  .well,
+  .chip span,
+  button.chip {
+    border: 2px solid;
+  }
+  .chip input:checked + span,
+  button.chip[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .painted {
+    fill: CanvasText;
   }
 }
 

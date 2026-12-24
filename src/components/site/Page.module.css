@@ -15,6 +15,11 @@
 .head h1 {
   max-width: 11em;
 }
+.head > div {
+  display: grid;
+  gap: 26px;
+  justify-items: start;
+}
 
 .points {
   display: grid;
@@ -94,6 +99,10 @@
   display: grid;
   gap: clamp(36px, 4.5vw, 72px);
 }
+/* Clear of the shadow the picture throws. */
+.section > .photo {
+  margin-bottom: 28px;
+}
 .order {
   padding-bottom: clamp(72px, 10vw, 150px);
 }
@@ -154,7 +163,7 @@
 }
 
 .photo {
-  --z: 30px;
+  --z: 22px;
   width: 100%;
 }
 .shots {
@@ -164,8 +173,13 @@
   align-items: end;
   padding-bottom: clamp(110px, 12vw, 190px);
 }
+/* Late in the day the phone's shadow reaches the laptop. It passes behind it. */
+.shots .photo:first-child {
+  position: relative;
+  z-index: 1;
+}
 .shots .photo:last-child {
-  --z: 46px;
+  --z: 28px;
 }
 
 .nots {

@@ -25,9 +25,9 @@ const SECTIONS = [
   {
     title: "Visits are still counted",
     body: [
-      "We use Google Analytics to see which pages people read, where they came from, and which buttons lead to an inquiry.",
-      "Your browser never talks to Google for this. Pages send a short note to our own server saying which page or which button, and the server passes it on. Your network address isn’t passed on, only the country and region it points to.",
-      "Each visit gets a random number that exists only in the open tab and disappears when you close it, so we can’t recognize you next time. No name, email address or anything you type is ever included.",
+      "We use Google Analytics to count which pages are read, the site or search that sent people, their country and region, the kind of device, which buttons and demonstrations are pressed, and whether somebody reached the end of a page.",
+      "Your browser never talks to Google for this. Pages send a short note to our own server, and the server passes it on. Your network address isn’t passed on, only the country and region it points to.",
+      "Each visit gets a random number, sent with each note so the pages of one visit can be counted together. Your browser forgets it when you close the tab, so we can’t recognize you next time. No name, email address or anything you type is ever included.",
     ],
   },
   {

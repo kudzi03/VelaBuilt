@@ -16,7 +16,7 @@ const REPLY = 7;
 const NEVER = 9;
 
 export function Chase() {
-  const { name, trade } = useNamed();
+  const { name, isOwn, trade } = useNamed();
   const { who, job } = trade.quote;
   const [day, setDay] = useState(0);
   const last = day === DAYS.length - 1;
@@ -52,47 +52,52 @@ export function Chase() {
       <div className={`wrap pad ${css.grid}`}>
         <h2 className={`t2 ${css.title}`}>The quote went out Monday. It’s been quiet since.</h2>
 
-        <div className={css.lanes} data-demo="follow-up">
-          <section aria-labelledby="lane-a">
-            <h3 id="lane-a" className="t3">
-              Left alone
-            </h3>
-            <Days day={day} kinds={{ [QUOTE]: "quote" }} />
-            <p className={css.now}>{alone}</p>
-          </section>
-          <section aria-labelledby="lane-b">
-            <h3 id="lane-b" className="t3">
-              Followed up for you
-            </h3>
-            <Days day={day} kinds={kinds} />
-            <p className={css.now} data-from={ours.from === who ? "them" : ours.from ? "you" : undefined}>
-              {ours.from && <b>{ours.from}</b>}
-              {ours.text}
-            </p>
-          </section>
-        </div>
+        <div className={css.week} data-demo="follow-up">
+          <div className={css.lanes}>
+            <section aria-labelledby="lane-a">
+              <h3 id="lane-a" className="t3">
+                Left alone
+              </h3>
+              <Days day={day} kinds={{ [QUOTE]: "quote" }} />
+              <p className={css.now}>{alone}</p>
+            </section>
+            <section aria-labelledby="lane-b">
+              <h3 id="lane-b" className="t3">
+                Followed up for you
+              </h3>
+              <Days day={day} kinds={kinds} />
+              <p className={css.now} data-from={ours.from === who ? "them" : ours.from ? "you" : undefined}>
+                {ours.from && <b>{ours.from}</b>}
+                {ours.text}
+              </p>
+            </section>
+          </div>
 
-        <div className={css.turn}>
-          <button
-            type="button"
-            className="slab btn"
-            data-main=""
-            onClick={() => {
-              setDay(last ? 0 : day + 1);
-              markTried("follow-up");
-            }}
-          >
-            {last ? "Back to Monday" : "Next day"}
-          </button>
-          <p role="status" className="t3">
-            {LONG[day]}
-          </p>
+          <div className={css.turn}>
+            <button
+              type="button"
+              className="slab btn"
+              data-main=""
+              onClick={() => {
+                setDay(last ? 0 : day + 1);
+                markTried("follow-up");
+              }}
+            >
+              {last ? "Back to Monday" : "Next day"}
+            </button>
+            <p className="t3" aria-hidden="true">
+              {LONG[day]}
+            </p>
+            <p role="status" className="sr">
+              {day > 0 && `${LONG[day]}. Left alone: ${alone} Followed up: ${ours.from ? `${ours.from} writes: ` : ""}${ours.text}`}
+            </p>
+          </div>
         </div>
 
         <div className={`measure ${css.end}`}>
           <p>
             Not everyone says yes. Everyone gets asked. The messages are yours, you approve every word, and they stop the moment
-            somebody answers.
+            somebody answers. {isOwn ? "This" : "This business, this"} customer and this week are made up.
           </p>
           <More href="/lead-follow-up-systems">How follow-up works</More>
         </div>
@@ -105,7 +110,12 @@ function Days({ day, kinds }: { day: number; kinds: Record<number, string> }) {
   return (
     <ol className={css.days} aria-hidden="true">
       {DAYS.map((d, i) => (
-        <li key={i} data-now={i === day || undefined} data-kind={i <= day ? (kinds[i] ?? "none") : undefined}>
+        <li
+          key={i}
+          className={i <= day && ["quote", "sent", "reply"].includes(kinds[i] ?? "") ? "slab" : undefined}
+          data-now={i === day || undefined}
+          data-kind={i <= day ? (kinds[i] ?? "none") : undefined}
+        >
           <span>{d.slice(0, 1)}</span>
         </li>
       ))}

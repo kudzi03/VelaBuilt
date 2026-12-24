@@ -20,7 +20,7 @@ export const metadata: Metadata = pageMetadata({
 const WORK = [
   {
     name: "Your Google Business Profile",
-    body: "The right category, every service listed and described, real photos, regular posts and a steady stream of fresh reviews.",
+    body: "The right category, every service listed and described, real photos, regular posts, and an easy way to ask your real customers for a review.",
   },
   {
     name: "Your website",
@@ -38,7 +38,7 @@ const SECTIONS = [
     body: [
       "Because nothing in local search is magic. It’s a checklist, done properly and then kept up week after week while other people stop.",
       "We start by finding out exactly where you show up today. Then we show you what’s missing and report every step, including the early ones before the phone starts ringing.",
-      "You won’t get a promise of page one in four days. SEO takes time. Movement usually shows within weeks, and nobody can guarantee you a position on Google, us included.",
+      "You won’t get a promise of page one in four days. SEO takes time, and nobody can guarantee you a position on Google, us included. We’ll show you what has moved and what hasn’t.",
     ],
   },
   {
@@ -46,8 +46,7 @@ const SECTIONS = [
     body: [
       <>
         For <Link href="/work/cardio-life">Cardio Life</Link>, a training provider in Botswana, we built the website, set up search indexing
-        and corrected what Google said about the business. The site was indexed within hours, and came up first for the company’s name, above
-        its Facebook page.
+        and corrected what Google said about the business.
       </>,
       <>
         For <Link href="/work/kingson-engineering">Kingson Engineering</Link>, steelwork and fabrication here in Harare, we built the website
@@ -78,7 +77,7 @@ export default function HararePage() {
         to={490}
       >
         <Link href="/start?focus=discoverability" className="slab btn" data-main="">
-          See where you stand
+          Ask where you stand
         </Link>
       </PageHead>
 
@@ -91,7 +90,7 @@ export default function HararePage() {
 
       <Read sections={SECTIONS} />
 
-      <Go text="Want to know where you show up today?" label="See where you stand" href="/start?focus=discoverability" />
+      <Go text="Want to know where you show up today?" label="Ask where you stand" href="/start?focus=discoverability" />
 
       <script
         type="application/ld+json"

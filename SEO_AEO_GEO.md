@@ -32,9 +32,9 @@ rather than several near-duplicates.
 | --- | --- | --- |
 | `Organization` | Every page | One `@id`, one description, one set of `sameAs` |
 | `WebSite` | Every page | Publisher points at the Organization |
-| `WebPage` | Home + each service page | `about` the Organization, `isPartOf` the WebSite |
-| `Service` | Home + each service page | Description matches the visible summary |
-| `BreadcrumbList` | Every page below root | |
+| `WebPage` | Home and Ember & Grain | `about` the Organization, `isPartOf` the WebSite |
+| `Service` | Each service page and the Harare page | Description matches the visible summary |
+| `BreadcrumbList` | Every page below root except Ember & Grain | |
 | `FAQPage` | Home + service pages | **Only** for FAQs rendered visibly on that page |
 | `ItemList` | `/work` | The two client projects only |
 | `CreativeWork` | Each case study | Creator is the Organization |
@@ -67,7 +67,8 @@ VelaBuilt does not claim.
 
 ## Performance as a ranking input
 
-- Every page except the enquiry endpoint is statically generated.
+- Every page is statically generated except `/start`, which reads its address
+  parameters.
 - The first paint is server-rendered text and an SVG of the name. WebGL starts
   afterwards and draws over the same place.
 - Fonts are self-hosted by `next/font` at build time — no runtime request to a

@@ -40,7 +40,7 @@ export const HOURS = {
   sunrise: { ground: "#F7B52C", shade: "#CD7F22", top: "#FFF8EA", topShade: "#DDA66C", wall: "#FFF0CF", front: "#C98B4A", ink: "#201204", topInk: "#201204" },
   morning: { ground: "#BCDDE9", shade: "#83B0C3", top: "#FFFFFF", topShade: "#B4CBD6", wall: "#FFF7E4", front: "#8DADBB", ink: "#0C1D26", topInk: "#0C1D26" },
   late: { ground: "#5FB4DC", shade: "#3E8FB8", top: "#F6F7F4", topShade: "#A9C3CF", wall: "#FFF9EA", front: "#7FA2B2", ink: "#04141D", topInk: "#04141D" },
-  noon: { ground: "#F3F3EF", shade: "#C6C8C8", top: "#FFFFFF", topShade: "#D2D5D6", wall: "#FFFFFF", front: "#B4B8BA", ink: "#141617", topInk: "#141617" },
+  noon: { ground: "#F3F3EF", shade: "#AEB4B7", top: "#FFFFFF", topShade: "#CBD0D2", wall: "#FFFFFF", front: "#949BA0", ink: "#141617", topInk: "#141617" },
   afternoon: { ground: "#FFD25E", shade: "#DB9A3A", top: "#FFFBF0", topShade: "#E3BD84", wall: "#FFF1CB", front: "#CF9F5C", ink: "#231603", topInk: "#231603" },
   evening: { ground: "#F47B3C", shade: "#CF5526", top: "#FFF1E0", topShade: "#DE9B78", wall: "#FFD9A4", front: "#BF7049", ink: "#1C0903", topInk: "#1C0903" },
   sunset: { ground: "#9B1F38", shade: "#6E1029", top: "#FFE6CF", topShade: "#C17C78", wall: "#FFB877", front: "#93494F", ink: "#FFF1E4", topInk: "#2A060E" },

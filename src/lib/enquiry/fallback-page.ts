@@ -25,10 +25,10 @@ function escapeHtml(value: string): string {
 
 /** Field-level problems a person can act on; anything else stays generic. */
 const FIELD_HINTS: Record<string, string> = {
-  focus: "Choose what you are trying to improve.",
-  name: "Please tell us who you are.",
-  email: "Please give us an email we can reply to.",
-  consent: "Please confirm we can reply to you.",
+  focus: "Pick what you need most.",
+  name: "Tell us your name.",
+  email: "Give us an email address we can reply to.",
+  consent: "Tick the box that lets us reply to you.",
 };
 
 export function fieldHints(paths: readonly string[]): string[] {

@@ -9,6 +9,8 @@ import type { Metadata } from "next";
 import { site } from "@/content/site";
 
 export const BASE_URL = site.url;
+/** Drawn by src/app/opengraph-image.tsx. A page’s own openGraph would otherwise lose it. */
+export const CARD_ALT = "The words Your name here, standing up like buildings in early sunlight. VelaBuilt.";
 
 export function absoluteUrl(path = "/"): string {
   return new URL(path, BASE_URL).toString();
@@ -33,6 +35,7 @@ export function pageMetadata({
 }: PageMetadataInput): Metadata {
   const url = absoluteUrl(path);
   const fullTitle = bareTitle ? title : `${title} | ${site.name}`;
+  const card = { url: absoluteUrl("/opengraph-image"), width: 1200, height: 630, alt: CARD_ALT };
 
   return {
     title: fullTitle,
@@ -58,11 +61,13 @@ export function pageMetadata({
       url,
       title: fullTitle,
       description,
+      images: [card],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
+      images: [card],
     },
   };
 }

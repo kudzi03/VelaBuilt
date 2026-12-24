@@ -57,6 +57,15 @@
     0 1px 0 2px var(--front),
     1px 2px 0 2px var(--shade);
 }
+@media (forced-colors: active) {
+  .list i {
+    border: 2px solid;
+  }
+  .list input:checked + i {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
 .list input:focus-visible + i {
   outline: 3px solid var(--ink);
   outline-offset: 6px;

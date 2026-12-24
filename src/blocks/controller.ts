@@ -33,6 +33,8 @@ export interface StageOptions {
   /** Other buildings to stand around the name. */
   around?: (name: Layout, ox: number, oy: number, w: number, h: number) => Plain[];
   onDraw?: () => void;
+  /** The graphics chip went away and won’t come back. */
+  onLost?: () => void;
 }
 
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -186,7 +188,7 @@ export class StageController {
   }
 
   private frame = (dt: number, now: number): boolean => {
-    if (!this.alive || !this.seen || !this.name) return false;
+    if (!this.alive || !this.seen || !this.name || !this.stage.w) return false;
     const st = this.stage.state;
     const { o } = this;
     let moving = this.dirty;
@@ -233,7 +235,7 @@ export class StageController {
       this.rough = true;
       this.quiet = 0;
       this.dirty = false;
-      this.stage.draw();
+      if (!this.stage.draw()) return this.lost();
       this.vars();
       o.onDraw?.();
       return true;
@@ -242,12 +244,17 @@ export class StageController {
     this.quiet += dt;
     if (this.rough && this.quiet > 0.16) {
       this.stage.fine = true;
-      this.stage.draw();
+      if (!this.stage.draw()) return this.lost();
       this.rough = false;
       o.onDraw?.();
     }
     return this.rough;
   };
+
+  private lost() {
+    this.o.onLost?.();
+    return false;
+  }
 
   /** Let buttons and cards on this patch follow the same sun. */
   private vars() {

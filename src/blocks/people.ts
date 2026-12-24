@@ -109,9 +109,7 @@ function figure(ctx: Ctx, phase: number, stride: number, walking: boolean) {
 function carried(ctx: Ctx, p: Person, stride: number) {
   switch (p.prop) {
     case "bag":
-      ctx.beginPath();
-      ctx.roundRect(-0.03, 0.3, 0.19, 0.17, 0.02);
-      ctx.fill();
+      ctx.fillRect(-0.03, 0.3, 0.19, 0.17);
       break;
     case "ladder":
       ctx.lineWidth = 0.034;

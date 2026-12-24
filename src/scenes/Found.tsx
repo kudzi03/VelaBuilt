@@ -146,7 +146,7 @@ class Search {
 
 /** The street: one roof among many, until it isn’t. */
 export function Found() {
-  const { sign, trade } = useNamed();
+  const { sign, isOwn, trade } = useNamed();
   const [found, setFound] = useState(false);
   const people = useRef<HTMLCanvasElement>(null);
   const search = useRef<Search | null>(null);
@@ -201,6 +201,9 @@ export function Found() {
         <p className={`slab ${css.says}`}>
           <span className="sr">They search for </span>“{trade.search}”
         </p>
+        <p className="sr" role="status">
+          {found ? "The buildings around it drop back, the name turns yellow, and the person searching walks up to it." : ""}
+        </p>
         <div className={css.press}>
           <button
             type="button"
@@ -221,7 +224,7 @@ export function Found() {
         <p className="measure">
           What that takes: a page for each thing you do and each place you do it, details that match everywhere, and nothing
           broken in the way. Nobody can promise you first place on Google, us included. We fix what’s stopping people and show
-          you what moved.
+          you what moved. {isOwn ? "The street and the search" : "The street, the search and the business"} are made up.
         </p>
         <More href="/website-engine-optimization">How we help people find you</More>
       </div>

@@ -14,14 +14,14 @@ const STAGES = ["New", "Quoted", "Booked", "Done"] as const;
 
 /** Twelve people, what they want (an index into the trade’s jobs) and where things stand. */
 const PEOPLE: readonly { who: string; stage: 0 | 1 | 2 | 3; job: number; note: string; next: string }[] = [
-  { who: "Ines", stage: 0, job: 0, note: "Asked at 7:52 this morning.", next: "Reply before lunch" },
+  { who: "Ines", stage: 0, job: 0, note: "Asked at 7:52 this morning.", next: "Reply before you close" },
   { who: "Tariq", stage: 0, job: 3, note: "Called twice today.", next: "Call back now" },
-  { who: "Grace", stage: 0, job: 5, note: "Sent photos last night.", next: "Look at the photos" },
+  { who: "Grace", stage: 0, job: 5, note: "Wrote last night.", next: "Reply today" },
   { who: "Owen", stage: 1, job: 1, note: "Quote sent Monday. No answer yet.", next: "Reminder goes out tomorrow" },
   { who: "Lindiwe", stage: 1, job: 4, note: "Quote sent yesterday.", next: "Leave it until Thursday" },
   { who: "Paul", stage: 1, job: 2, note: "Asked for a smaller version.", next: "Send the new price" },
   { who: "Noor", stage: 1, job: 0, note: "Said yes on the phone.", next: "Agree a date" },
-  { who: "Felix", stage: 2, job: 5, note: "Booked for Thursday, 8:30.", next: "Confirm the address" },
+  { who: "Felix", stage: 2, job: 5, note: "Booked for Thursday, 8:30.", next: "Confirm the time" },
   { who: "Rosa", stage: 2, job: 2, note: "Booked for Friday. Has a dog.", next: "Nothing. All set" },
   { who: "Dev", stage: 2, job: 3, note: "Moved to next week.", next: "Check the new date suits" },
   { who: "Hana", stage: 3, job: 1, note: "Finished on Friday.", next: "Send the invoice" },
@@ -170,7 +170,7 @@ export function Sorted() {
       </div>
 
       <div className={`wrap ${css.under}`}>
-        <div className={css.press}>
+        <div className={css.press} data-demo="keep-track">
           <button
             type="button"
             className="slab btn"

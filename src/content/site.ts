@@ -41,7 +41,7 @@ export const site = {
   shortDescription:
     "VelaBuilt makes websites for service businesses, and adds the tools that answer calls, follow up on quotes and keep track of customers.",
   longDescription:
-    "VelaBuilt makes websites for service businesses: roofers, clinics, trainers, workshops, restaurants and others who earn their living by doing good work. We also set up the tools around the website: an assistant that answers calls and messages with information you approve, follow-up that goes out on time and stops when someone replies, and one place to see every customer, quote and job.",
+    "VelaBuilt makes websites for service businesses: roofers, clinics, trainers, workshops, restaurants and others who earn their living by doing good work. We also set up the tools around the website: an AI assistant that answers calls and messages with information you approve, follow-up that goes out on time and stops when someone replies, and one place to see every customer, quote and job.",
 
   social: {
     instagram: "https://www.instagram.com/velabuilt",

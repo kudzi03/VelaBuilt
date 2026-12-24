@@ -13,7 +13,8 @@ import css from "./StartForm.module.css";
 /** Close enough to the server’s check to catch a typo here first. */
 const EMAIL = "[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}";
 
-type Faults = Partial<Record<"focus" | "name" | "email" | "consent", string>>;
+const FIELDS = ["focus", "name", "email", "consent"] as const;
+type Faults = Partial<Record<(typeof FIELDS)[number], string>>;
 
 interface Props {
   focus?: Focus;
@@ -22,30 +23,38 @@ interface Props {
 }
 
 /**
- * One plain form. Without scripts it posts to the same address and the server
+ * One plain form. The page never holds a copy of what is typed, so words typed
+ * before the scripts arrive are safe. Without scripts it posts to the same address and the server
  * answers with a page. With them it stays put, and keeps every word if
  * sending fails.
  */
 export function StartForm({ focus: given, renderedAt }: Props) {
   const visit = useVisit();
-  const [picked, setPicked] = useState<Focus | undefined>(given);
-  const [company, setCompany] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
   const [faults, setFaults] = useState<Faults>({});
   const [state, setState] = useState<"ready" | "sending" | "failed" | "sent">("ready");
   const [problem, setProblem] = useState("");
   const [mail, setMail] = useState("");
   const [done, setDone] = useState<{ reference: string | null; email: string } | null>(null);
-  const began = useRef(0);
   const form = useRef<HTMLFormElement>(null);
   const thanks = useRef<HTMLDivElement>(null);
 
   // What they tried on the way down is a fair guess at what they need.
-  const focus = picked ?? visit.tried.at(-1);
+  const guess = given ?? visit.tried.at(-1);
 
+  // The boxes keep their own words, and React’s defaults don’t reach a box it has
+  // already touched. So write the offer in, unless they’ve put something else there.
+  const offered = useRef({ focus: "", company: "" });
   useEffect(() => {
-    began.current = Date.now();
-  }, []);
+    const offer = (name: "focus" | "company", next = "") => {
+      const box = form.current?.elements.namedItem(name) as RadioNodeList | HTMLInputElement | null;
+      if (!box) return;
+      if (box.value === offered.current[name]) box.value = next;
+      if (box.value === next) offered.current[name] = next;
+    };
+    offer("focus", guess);
+    offer("company", visit.own);
+  }, [guess, visit.own]);
+
   useEffect(() => {
     if (state === "sent") thanks.current?.focus();
   }, [state]);
@@ -54,17 +63,19 @@ export function StartForm({ focus: given, renderedAt }: Props) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const text = (k: string) => String(data.get(k) ?? "").trim();
+    const focus = FOCUS_OPTIONS.find((f) => f === data.get("focus"));
     const found: Faults = {};
     if (!focus) found.focus = "Pick one, even if it’s the last one.";
     if (text("name").length < 2) found.name = "We need a name to write back to.";
     if (!new RegExp(`^${EMAIL}$`).test(text("email"))) found.email = "That doesn’t look like an email address. Check it for typos.";
     if (!data.has("consent")) found.consent = "Tick this so we’re allowed to reply.";
     setFaults(found);
-    const first = (["focus", "name", "email", "consent"] as const).find((k) => found[k]);
-    if (first || !focus) {
-      form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
-      return;
-    }
+    const point = (to: Faults) => {
+      const first = FIELDS.find((k) => to[k]);
+      if (first) form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      return !!first;
+    };
+    if (point(found) || !focus) return;
 
     const draft = {
       focus,
@@ -86,11 +97,19 @@ export function StartForm({ focus: given, renderedAt }: Props) {
       const res = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...draft, consent: true, hp: text(FORM_FIELDS.honeypot), elapsedMs: began.current ? Date.now() - began.current : 0 }),
+        body: JSON.stringify({ ...draft, consent: true, hp: text(FORM_FIELDS.honeypot), elapsedMs: Math.round(performance.now()) }),
       });
-      const body = (await res.json().catch(() => null)) as { message?: string; reference?: string } | null;
+      const body = (await res.json().catch(() => null)) as { message?: string; reference?: string; fieldErrors?: Faults } | null;
       if (!res.ok) {
         track("enquiry_error", { enquiry_focus: focus, status: res.status });
+        // The server is stricter about addresses. Say which box, not just "failed".
+        const theirs = Object.fromEntries(FIELDS.flatMap((k) => (body?.fieldErrors?.[k] ? [[k, body.fieldErrors[k]]] : []))) as Faults;
+        if (Object.keys(theirs).length) {
+          setFaults(theirs);
+          setState("ready");
+          point(theirs);
+          return;
+        }
         return fail(body?.message ?? "Something went wrong at our end.");
       }
       track("generate_lead", { enquiry_focus: focus, method: "enquiry_form" });
@@ -115,9 +134,8 @@ export function StartForm({ focus: given, renderedAt }: Props) {
                 name="focus"
                 value={f}
                 required
-                checked={focus === f}
+                defaultChecked={guess === f}
                 aria-describedby={faults.focus ? "fault-focus" : undefined}
-                onChange={() => setPicked(f)}
               />
               <span>{focusLabel[f]}</span>
             </label>
@@ -133,8 +151,7 @@ export function StartForm({ focus: given, renderedAt }: Props) {
           name="message"
           maxLength={2000}
           rows={5}
-          value={message ?? visit.notes.join("\n")}
-          onChange={(e) => setMessage(e.target.value)}
+          defaultValue={visit.notes.join("\n")}
         />
       </label>
 
@@ -181,8 +198,7 @@ export function StartForm({ focus: given, renderedAt }: Props) {
             name="company"
             autoComplete="organization"
             maxLength={120}
-            value={company ?? visit.own}
-            onChange={(e) => setCompany(e.target.value)}
+            defaultValue={visit.own}
           />
         </label>
         <label className="field">
@@ -195,8 +211,8 @@ export function StartForm({ focus: given, renderedAt }: Props) {
 
       <div className={css.trap} aria-hidden="true">
         <label>
-          Role
-          <input name={FORM_FIELDS.honeypot} tabIndex={-1} autoComplete="off" />
+          Leave this empty
+          <input name={FORM_FIELDS.honeypot} tabIndex={-1} autoComplete="off" data-1p-ignore="" data-lpignore="true" data-bwignore="" />
         </label>
       </div>
       {renderedAt ? <input type="hidden" name={FORM_FIELDS.renderedAt} value={renderedAt} /> : null}
@@ -213,7 +229,10 @@ export function StartForm({ focus: given, renderedAt }: Props) {
           />
           <i aria-hidden="true" />
           <span>
-            You can use these details to reply to me. <Link href="/privacy">Privacy</Link>
+            You can use these details to reply to me. {/* A new tab, so reading it never costs them what they typed. */}
+            <Link href="/privacy" target="_blank">
+              Privacy<span className="sr"> (opens in a new tab)</span>
+            </Link>
           </span>
         </label>
         <Fault id="consent" text={faults.consent} />

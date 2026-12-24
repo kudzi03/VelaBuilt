@@ -44,16 +44,16 @@ export default function KingsonPage() {
         lines={2}
         title="Kingson Engineering"
         lede="Steelwork and fabrication, from Tynwald in Harare. They build things you can see from down the road. Their website had to look like it came from the same people."
-        hour="noon"
-        from={690}
-        to={750}
+        hour="sunset"
+        from={1090}
+        to={1130}
       >
         <a href={project.live} className="slab btn" data-main="">
           Visit the live site
         </a>
       </PageHead>
 
-      <Ground hour="noon" from={750} to={770} label="The website" id="site">
+      <Ground hour="sunset" from={1130} to={1140} label="The website" id="site">
         <div className={`wrap ${css.shots}`}>
           <Image
             className={`slab ${css.photo}`}

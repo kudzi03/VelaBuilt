@@ -22,6 +22,13 @@ const cleanString = (max: number) =>
     )
     .pipe(z.string().max(max));
 
+/** The same for a message, where line breaks are part of what was written. */
+const cleanText = (max: number) =>
+  z
+    .string()
+    .transform((value) => value.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim())
+    .pipe(z.string().max(max));
+
 const MAX_ELAPSED_MS = 1000 * 60 * 60 * 6;
 
 const answerValue = z
@@ -40,7 +47,7 @@ export const enquirySchema = z
     email: z.email("Please give us a valid email").max(160),
     company: cleanString(120).optional(),
     website: cleanString(200).optional(),
-    message: cleanString(2000).optional(),
+    message: cleanText(2000).optional(),
 
     consent: z.literal(true, "Please confirm you are happy to be contacted"),
 
@@ -89,20 +96,12 @@ export type EnquiryInput = z.infer<typeof enquirySchema>;
 /** Minimum time a human plausibly takes to complete the flow. */
 export const MIN_ELAPSED_MS = 3_000;
 
-export interface SubmissionVerdict {
-  readonly accepted: boolean;
-  /** Silently discarded rather than rejected, so bots learn nothing. */
-  readonly silentDrop: boolean;
-}
-
 /**
- * Bot heuristics, kept separate from schema validation so the reasons stay
- * legible and the response can stay deliberately uninformative.
+ * Bot heuristics, kept separate from schema validation. "trap" means the field
+ * nobody can see was filled in. "quick" could still be a person with autofill,
+ * so it is only ever a reason to ask again.
  */
-export function screenSubmission(input: EnquiryInput): SubmissionVerdict {
-  if (input.hp && input.hp.length > 0) return { accepted: false, silentDrop: true };
-  if (input.elapsedMs < MIN_ELAPSED_MS) {
-    return { accepted: false, silentDrop: true };
-  }
-  return { accepted: true, silentDrop: false };
+export function screenSubmission(input: EnquiryInput): "ok" | "trap" | "quick" {
+  if (input.hp) return "trap";
+  return input.elapsedMs < MIN_ELAPSED_MS ? "quick" : "ok";
 }

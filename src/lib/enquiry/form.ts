@@ -6,9 +6,9 @@
  * exact object the JSON path sends, so `enquirySchema` stays the single
  * definition of a valid enquiry for both.
  *
- * Field names are the ones rendered by EnquiryFlow: `focus`, one field per
+ * Field names are the ones rendered by StartForm: `focus`, one field per
  * question id (`website-problem`, `timeline`, …), the contact fields, `consent`,
- * the honeypot `role`, and `t` — the time the form was rendered.
+ * the honeypot `extra`, and `t` — the time the form was rendered.
  */
 
 import {
@@ -22,7 +22,8 @@ import { answersForFocus } from "./format";
 
 /** Form field names, shared with the renderer so the two cannot drift. */
 export const FORM_FIELDS = {
-  honeypot: "role",
+  /** A word no browser or password manager has a saved value for. */
+  honeypot: "extra",
   renderedAt: "t",
   consent: "consent",
 } as const;

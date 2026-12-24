@@ -1,15 +1,17 @@
 # Security
 
-This is a public marketing site with exactly one write surface. The design goal
-is that the blast radius of that surface stays small and obvious.
+This is a public marketing site with two routes that accept input: the inquiry
+form, and a counter for visits. The design goal is that the blast radius of both
+stays small and obvious.
 
 ## Secrets
 
-**No credential is ever exposed to the browser.** The only variable readable by
-client code is `NEXT_PUBLIC_SITE_URL`, which is public by definition.
+**No credential is ever exposed to the browser.** Client code can read two
+variables, `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_ANALYTICS`, both public by
+definition.
 
-`lib/env.ts` validates the server environment with Zod and is **server-only** —
-importing it from a client component is a build error. It fails loudly at the
+`lib/env.ts` validates the server environment with Zod. **Never import it from a
+client component**; nothing in the build enforces that. It fails loudly at the
 boundary rather than running half-configured.
 
 Locally and on preview deployments the site runs with no credentials set: the
@@ -25,13 +27,17 @@ Adding a credential activates its integration and nothing else.
 | `CANONICAL_HOST_REDIRECT` | No | `1` to 301 the old Vercel host to the canonical origin |
 | `CANONICAL_REDIRECT_FROM` | No | Comma-separated hosts to redirect (default `vela-built.vercel.app`) |
 | `ENQUIRY_ADAPTER` | No | `email`, `webhook` or `log`. Unset: `email` if `SMTP_HOST` is set, else `log` |
-| `BLOB_READ_WRITE_TOKEN` | **Yes, in production** | Durable capture. Injected automatically when a private Vercel Blob store is connected to the project. Without it the endpoint refuses every submission rather than accepting an inquiry into nothing |
+| `ENQUIRY_SHEET_URL` | **Yes, in production** | Durable capture: the Google Apps Script address that adds a row to the private sheet. See integrations/google-sheets/README.md |
+| `ENQUIRY_SHEET_SECRET` | With the sheet | Shared secret the script checks, min 24 chars |
+| `BLOB_READ_WRITE_TOKEN` | Only if no sheet is set | Durable capture in a private Vercel Blob store instead. Injected automatically when one is connected to the project |
 | `SMTP_HOST` / `SMTP_PORT` | For email | SMTP submission server; port defaults to 465 (TLS), 587 requires STARTTLS |
 | `SMTP_USER` / `SMTP_PASS` | For email | Mailbox login. For Google Workspace, an app password — never the account password |
 | `ENQUIRY_FROM_EMAIL` | No | Envelope sender; defaults to `SMTP_USER` |
 | `ENQUIRY_NOTIFY_EMAIL` | No | Where enquiries are sent; defaults to `jace@velabuilt.com` |
 | `ENQUIRY_WEBHOOK_URL` | With `webhook` | Server-to-server inbound endpoint |
 | `ENQUIRY_WEBHOOK_SECRET` | No | HMAC-SHA256 signing key, min 24 chars |
+
+The three analytics variables are described in ANALYTICS.md.
 
 Never place a CRM key, Airtable PAT, n8n credential, model-provider key, email
 or calendar credential, or a Supabase service-role key anywhere a
@@ -44,9 +50,10 @@ visitor is told:
 
 1. **Validate** against the shared zod schema, server-side.
 2. **Screen** for bots (honeypot and elapsed-time) and rate-limit by client key.
-3. **Persist** the whole inquiry to a private Vercel Blob object at
-   `enquiries/<year>/<month>/<timestamp>__<reference>.json`. If this throws,
-   the visitor sees the failure state with their answers intact.
+3. **Persist** the whole inquiry: a row in the private Google Sheet when
+   `ENQUIRY_SHEET_URL` is set, otherwise a private Vercel Blob object at
+   `enquiries/<year>/<month>/<timestamp>__<reference>.json`. If it is neither
+   stored nor emailed, the visitor sees the failure state with their answers intact.
 4. **Notify** by email. A mail server having a bad day produces a loud log line
    and a stored record that can be replayed — never a visible failure for an
    inquiry that is already safe.
@@ -61,7 +68,9 @@ the inquiry died with it, unstored and unrecoverable.
 
 ## The enquiry endpoint
 
-`POST /api/enquiry` is the only route that accepts input. It takes two content
+`POST /api/track` counts visits: same origin only, 4 KB at most, 120 a minute per
+client, and only events and parameters on a fixed list. The rest of this section
+is about `POST /api/enquiry`. It takes two content
 types against one schema: JSON from the enhanced form, and
 `application/x-www-form-urlencoded` from the same form posted natively when
 JavaScript is unavailable. A native post that succeeds is answered with a `303`
@@ -82,11 +91,13 @@ cheapest first:
    stripped. Strings have control characters removed and lengths clamped.
    Answers are validated *against the flow the chosen focus actually produces*,
    so an answer belonging to a different branch is refused.
-6. **Bot screening** — a honeypot field and a minimum completion time. Both
-   return a normal-looking `202` and deliver nothing, so a bot learns nothing
-   from the response. Without JavaScript the completion time is measured from
-   the server render (`t`); a missing or malformed `t` is treated as unknown,
-   never as a bot, so a real enquiry is not silently dropped.
+6. **Bot screening** — a honeypot field and a minimum completion time. A filled
+   honeypot returns a normal-looking `202`, delivers nothing and logs a warning
+   with the reference. A form sent in under 3 seconds gets a `425` asking the
+   sender to send it again, because that could be a person using autofill, and
+   nobody is told "received" when it wasn't. The time counts from page load, or
+   without JavaScript from the server render (`t`); a missing or malformed `t`
+   is treated as unknown, never as a bot.
 7. **Delivery** — through an adapter, time-boxed at 8 seconds. A hanging
    integration is an outage.
 
@@ -99,8 +110,8 @@ Verified behaviour (re-runnable with curl against a local build):
 | Answer from another branch | `422`, refused |
 | Unknown key (`isAdmin`) | `422`, refused |
 | Message over 2000 chars | `422`, refused |
-| Honeypot filled | `202`, nothing delivered |
-| Submitted in under 3s | `202`, nothing delivered |
+| Honeypot filled | `202`, nothing delivered, warning logged |
+| Submitted in under 3s | `425`, asked to send again |
 | 6th request in 10 minutes | `429` with `Retry-After` |
 | `GET` | `405` |
 | `text/plain` | `415` |
@@ -124,8 +135,9 @@ or call:
 - the existing W1–W5 outbound workflows,
 - any existing production automation.
 
-`lib/enquiry/adapter.ts` is the only file that knows an outside system exists,
-and it knows about exactly one URL. Where future integrations connect is
+Four files know an outside system exists: `lib/enquiry/sheet.ts` and `store.ts`
+(where an inquiry is kept), `lib/enquiry/adapter.ts` (who is told about it) and
+`app/api/track/route.ts` (visit counting). Where future integrations connect is
 documented in that file's header:
 
 - **CRM** — implement `deliver()` to create Contact + Opportunity.

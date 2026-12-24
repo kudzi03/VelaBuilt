@@ -9,7 +9,16 @@ let last = 0;
 function run(now: number) {
   const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
   last = now;
-  for (const t of [...tasks]) if (!t(dt, now)) tasks.delete(t);
+  for (const t of [...tasks]) {
+    let more = false;
+    try {
+      more = t(dt, now);
+    } catch (err) {
+      // One broken scene must not stop the others.
+      console.error("scene:", err);
+    }
+    if (!more) tasks.delete(t);
+  }
   if (tasks.size && !document.hidden) frame = requestAnimationFrame(run);
   else {
     frame = 0;

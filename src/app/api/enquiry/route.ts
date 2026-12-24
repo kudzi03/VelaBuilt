@@ -12,7 +12,6 @@ import { fieldHints, renderFallbackPage } from "@/lib/enquiry/fallback-page";
 import type { EnquiryDraft } from "@/lib/enquiry/format";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { persistEnquiry } from "@/lib/enquiry/store";
-import { site } from "@/content/site";
 
 /**
  * Inbound enquiry endpoint.
@@ -35,7 +34,7 @@ import { site } from "@/content/site";
  *   3. same-origin (form only)    a native form post is a CSRF-able request
  *   4. rate limit                 before schema work
  *   5. schema validation          before any business logic
- *   6. bot screening              silent, uninformative
+ *   6. bot screening              silent for the trap, a second ask for speed
  *   7. delivery                   time-boxed, never leaks internals
  */
 
@@ -46,13 +45,15 @@ const MAX_BODY_BYTES = 16 * 1024;
 const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 
-/** Deliberately uninformative to a prober; specific enough for a person. */
-const GENERIC_ERROR =
-  `We could not process that. Please try again, or email ${site.email}.`;
-const TOO_LONG = "That message is too long to send.";
-const TOO_MANY = "That is a few too many inquiries. Please try again shortly.";
-const NOT_FILED =
-  `That didn’t send. Your answers are still here. Try again, or email them directly to ${site.email}.`;
+/**
+ * Only the reason. Both screens that show it already say it didn’t send, keep
+ * the answers and offer an email instead. Uninformative to a prober.
+ */
+const GENERIC_ERROR = "Something went wrong at our end.";
+const TOO_LONG = "The message is too long.";
+const TOO_MANY = "That’s a few too many in a row. Wait ten minutes, then try again.";
+const TOO_QUICK = "It arrived faster than people usually type, so we’re checking. Send it once more and it’ll go through.";
+const NOT_FILED = "We couldn’t save it at our end.";
 
 type Mode = "json" | "form";
 
@@ -193,15 +194,21 @@ export async function POST(request: Request): Promise<Response> {
       const path = issue.path.join(".") || "form";
       if (!fieldErrors[path]) fieldErrors[path] = issue.message;
     }
-    return failure(mode, 422, "Please check the highlighted fields.", { raw, fieldErrors });
+    return failure(mode, 422, "Something’s missing, or needs another look.", { raw, fieldErrors });
   }
 
   const input = parsed.data;
 
-  // Bot screening: accepted-looking response, nothing delivered, nothing learnt.
   const verdict = screenSubmission(input);
-  if (!verdict.accepted) {
-    return sent(mode, createReference(), 202);
+  // Nobody is told "received" when it wasn't, on timing alone. Asking again
+  // costs a person one press, and by then enough time has passed.
+  if (verdict === "quick") return failure(mode, 425, TOO_QUICK, { raw });
+  if (verdict === "trap") {
+    // Accepted-looking, nothing delivered, nothing learnt. If a real person is
+    // ever caught by this, the log is the only trace.
+    const reference = createReference();
+    console.warn("[enquiry] dropped: hidden field filled in", { reference });
+    return sent(mode, reference, 202);
   }
 
   const record: EnquiryRecord = {

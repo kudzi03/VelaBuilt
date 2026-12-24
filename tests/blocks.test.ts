@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
 import { contours, hasGlyph, layout, normalise, shorten, svgPath } from "../src/blocks/alphabet";
 import { HOURS, clock, hourVars, shadow, sunAt, type HourKey } from "../src/day/light";
 
@@ -41,6 +42,13 @@ test("whatever is typed is made safe to build", () => {
   assert.equal(shorten("KINGSON ENGINEERING PVT LTD"), "KINGSON ENGINEERING");
 });
 
+test("names from any alphabet stand up in one piece", () => {
+  const of = (name: string) => layout(normalise(name), 900, 300).letters.map((l) => l.ch);
+  assert.deepEqual(of("Cafe\u0301"), ["C", "A", "F", "É"], "an accent stays on its letter");
+  assert.deepEqual(of("مخبز النور"), ["مخبز النور"], "joined scripts are never pulled apart");
+  assert.equal(of("さくら").length, 3);
+});
+
 test("the same name always gets the same skyline", () => {
   assert.deepEqual(layout("CEDAR ROOFING", 900, 300), layout("CEDAR ROOFING", 900, 300));
 });
@@ -60,6 +68,18 @@ test("words are readable at every hour, in the sun and in the shade", () => {
     const h = HOURS[key];
     const pairs = { "ink on ground": [h.ink, h.ground], "ink on shade": [h.ink, h.shade], "ink on a field": [h.ink, hourVars(key, 720)["--well"]!], "slab text": [h.topInk, h.top], "main button": [h.ground, h.ink] };
     for (const [what, [a, b]] of Object.entries(pairs)) assert.ok(contrast(a!, b!) >= 4.5, `${key}: ${what} is ${contrast(a!, b!).toFixed(2)}`);
+  }
+});
+
+test("fixed colors in the scenes are readable too", () => {
+  for (const f of readdirSync("src", { recursive: true, encoding: "utf8" }).filter((n) => n.endsWith(".css"))) {
+    for (const [rule] of readFileSync(`src/${f}`, "utf8").matchAll(/[^{}]*\{[^{}]*\}/g)) {
+      const back = /background: (#[0-9a-f]{6});/i.exec(rule)?.[1];
+      const ink = /[\s;]color: (#[0-9a-f]{3,6});/i.exec(rule)?.[1];
+      if (!back || !ink) continue;
+      const full = ink.length === 4 ? ink.replace(/[^#]/g, "$&$&") : ink;
+      assert.ok(contrast(full, back) >= 4.5, `${f}: ${ink} on ${back} is ${contrast(full, back).toFixed(2)}`);
+    }
   }
 });
 

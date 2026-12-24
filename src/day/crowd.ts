@@ -30,6 +30,7 @@ export class Crowd {
   private readonly io: IntersectionObserver;
   /** Share of people who come in. */
   pull = 0.1;
+  private held = false;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -90,12 +91,14 @@ export class Crowd {
     this.walkers.push({ p, route, leg: 0, enters });
   }
 
-  start() {
-    this.wake();
-  }
-
   wake() {
     if (this.alive) tick(this.frame);
+  }
+
+  /** Everybody stops where they are, or carries on. */
+  hold(on: boolean) {
+    this.held = on;
+    this.wake();
   }
 
   private frame = (dt: number): boolean => {
@@ -106,7 +109,8 @@ export class Crowd {
       this.begun = true;
       for (let i = 0; i < this.opts.max * 0.75; i++) this.spawn(true);
     }
-    if (!this.slow) {
+    const still = this.slow || this.held;
+    if (!still) {
       this.wait -= dt;
       if (this.wait <= 0 && this.walkers.length < this.opts.max) {
         this.spawn(false);
@@ -123,7 +127,7 @@ export class Crowd {
       });
     }
     this.draw();
-    return !this.slow;
+    return !still;
   };
 
   private draw() {

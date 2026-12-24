@@ -13,7 +13,7 @@
  * One WebGL context is shared by every stage on the page.
  */
 
-import { contours, hasGlyph, seeded, trace, type Layout } from "./alphabet";
+import { contours, hasGlyph, seeded, trace, typeset, type Layout } from "./alphabet";
 
 export type RGB = readonly [number, number, number];
 
@@ -241,6 +241,8 @@ function acquire(): Shared | null {
       stencil: false,
       powerPreference: "low-power",
       preserveDrawingBuffer: true,
+      // No graphics chip means seconds per picture. The painted name is better.
+      failIfMajorPerformanceCaveat: true,
     });
     if (!gl) return (shared = null);
     const buf = gl.createBuffer();
@@ -265,13 +267,17 @@ function acquire(): Shared | null {
 
 /**
  * Moving pictures shrink or grow to suit the machine. The still that follows
- * every movement is always drawn at full quality.
+ * every movement is drawn at full quality, or at twice the moving size on a
+ * machine that has already struggled.
  */
-const quality = { pixels: 620_000, map: 760, slow: 0, quick: 0 };
+const START = 620_000;
+const quality = { pixels: START, map: 760, slow: 0, quick: 0, stalls: 0 };
 
 /** Tell the renderer how long the last moving frame took. */
 export function pace(ms: number) {
-  if (ms > 250) return; // a stall, not a frame
+  // One long gap is a stall. Several in a row is a machine that can’t keep up.
+  quality.stalls = ms > 250 ? quality.stalls + 1 : 0;
+  if (ms > 250 && quality.stalls < 3) return;
   if (ms > 30) quality.slow++;
   else if (ms < 18) quality.quick++;
   if (quality.slow > 5) {
@@ -327,10 +333,11 @@ function rasterise(ctx: CanvasRenderingContext2D, name: Layout, ox: number, oy: 
       // A letter outside the alphabet is set in type, at the same height.
       ctx.save();
       ctx.fillStyle = `rgb(${roof},255,255)`;
-      ctx.font = `900 ${l.h * 1.36}px ${font}`;
+      const set = typeset(l);
+      ctx.font = `900 ${set.size}px ${font}`;
       ctx.textBaseline = "alphabetic";
       const m = ctx.measureText(l.ch);
-      ctx.translate(x, y + l.h);
+      ctx.translate(x, y + set.base);
       ctx.scale(l.w / Math.max(1, m.width), 1);
       ctx.fillText(l.ch, 0, 0);
       ctx.restore();
@@ -654,7 +661,7 @@ export class BlockStage {
     const { gl, canvas } = s;
     const dpr = Math.min(2, devicePixelRatio || 1);
     // Moving pictures are drawn a little smaller than still ones.
-    const budget = this.fine ? 3_600_000 : quality.pixels;
+    const budget = !this.fine ? quality.pixels : quality.pixels < START ? quality.pixels * 2 : 3_600_000;
     const scale = Math.min(this.fine ? Math.max(dpr, 1.5) : dpr, Math.sqrt(budget / (this.w * this.h)));
     const vw = Math.max(1, Math.round(this.w * scale));
     const vh = Math.max(1, Math.round(this.h * scale));

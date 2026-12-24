@@ -42,7 +42,8 @@ decoration.
 ## People
 
 You see people from above, so you know them by their shadows: a ladder, a bag, a
-child, a dog, an umbrella. They only appear where a person would be.
+child, a dog, an umbrella. They only appear where a person would be. In the opening they walk by themselves,
+so there is a button to stop them.
 
 ## Words
 
